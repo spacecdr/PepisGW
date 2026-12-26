@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if [ "$1" = configure ]; then
+    cd /usr/lib/pepisgw
+    exec /bin/sh ./configure.sh
+fi

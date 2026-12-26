@@ -1,0 +1,10 @@
+[Unit]
+Description=PepisGW - installazione della release confermata
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -Bu /opt/pepispanel/ota.py install
+TimeoutStartSec=30min
+UMask=0022
+

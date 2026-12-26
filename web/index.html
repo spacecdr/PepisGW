@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PepisGW · OpenStick</title>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/feedback.js"></script><script defer src="/app.js"></script><script defer src="/wan.js"></script>
+<link rel="stylesheet" href="/tools.css"><script defer src="/tools.js"></script><script defer src="/dns.js"></script><script defer src="/support.js"></script><script defer src="/choices.js"></script><script defer src="/system.js"></script>
+</head>
+<body>
+<div id="bubbles" aria-label="Notifiche" aria-live="polite"></div>
+<div id="loading" role="status">Connessione alla chiavetta…</div>
+<section id="login" hidden>
+<form class="login box" id="auth">
+ <div class="brand"><i data-icon="radio-tower"></i>Pepis<span>GW</span><small class="version">v@@VERSION@@</small></div>
+ <h1>Accesso amministratore</h1><p>Accedi per gestire la tua chiavetta.</p>
+ <label>Utente<input name="user" autocomplete="username" value="admin" required></label>
+ <label>Password<div class="field"><input name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" aria-label="Mostra password"><i data-icon="eye"></i></button></div></label>
+ <span id="authmsg" role="alert"></span><button class="primary">Accedi <i data-icon="arrow-right"></i></button>
+</form>
+</section>
+<div id="app" hidden>
+<aside>
+ <div class="brand"><i data-icon="radio-tower"></i>Pepis<span>GW</span></div>
+ <nav aria-label="Impostazioni">
+ <button data-go="home"><i data-icon="layout-dashboard"></i>Panoramica</button>
+ <button data-go="wifi"><i data-icon="wifi"></i>Wi-Fi</button>
+ <button data-go="lte"><i data-icon="signal"></i>Mobile</button>
+ <button data-go="local"><i data-icon="network"></i>Rete locale</button>
+ <button id="more" aria-controls="extra" aria-expanded="false"><i data-icon="menu"></i>Altro</button>
+ <div id="extra">
+  <button data-go="wan"><i data-icon="earth"></i>Internet / WAN</button>
+  <button data-go="dns"><i data-icon="router"></i>DNS</button>
+  <button data-go="traffic"><i data-icon="activity"></i>Statistiche</button>
+  <button data-go="journal"><i data-icon="calendar-clock"></i>Registro</button>
+  <button data-go="tools"><i data-icon="settings-2"></i>Diagnostica</button>
+  <button data-go="containers"><i data-icon="server"></i>Container</button>
+  <button data-go="tailnet"><i data-icon="shield-check"></i>Tailscale</button>
+  <button data-go="clock"><i data-icon="clock-3"></i>Sistema</button>
+ </div>
+ </nav>
+ <div class="unit"><i data-icon="router"></i><div><strong>OpenStick UZ801</strong><small id="debian"></small></div></div>
+</aside>
+<main>
+ <header><div class="topmeta"><span class="dot"></span><span id="access"></span><small class="version">v@@VERSION@@</small></div>
+ <div class="actions"><span id="localtime" data-tip="Ora della chiavetta"></span><button id="refresh" data-tip="Aggiorna stato" aria-label="Aggiorna stato"><i data-icon="refresh-cw"></i></button><button id="exit" data-tip="Esci" aria-label="Esci"><i data-icon="log-out"></i></button></div></header>
+ <div class="body">
+ <div class="pageTitle"><h1 id="title"></h1><div class="updated" id="updated"></div>
+ <div id="wanQuick" hidden><button class="wanLink" data-go="wan" aria-label="Stato Internet e dettagli WAN"><i data-icon="earth"></i><span id="wanNow"></span><i data-icon="chevron-right"></i></button><select id="wanHome" aria-label="Uscita Internet" disabled></select></div></div>
+ <section id="home" hidden>
+ <article class="box wifiOverview">
+  <div class="heading"><h3 id="modeTitle">Modalità Wi-Fi</h3><span class="eyebrow"><span class="dot"></span><span id="hotstatus"></span></span></div>
+  <div class="radioModes" role="group" aria-labelledby="modeTitle" aria-describedby="radioDetail radioBlock">
+   <button id="homeClient" aria-pressed="false" disabled><i data-icon="wifi"></i><span>Client<small id="homeClientName"></small></span><i data-icon="check"></i></button>
+   <button id="homeAP" aria-pressed="false" disabled><i data-icon="radio-tower"></i><span>Hotspot <em>AP</em><small id="homeAPName"></small></span><i data-icon="check"></i></button>
+  </div>
+  <div class="radioFoot">
+   <div id="radioDetail"><span id="wlanip"></span><span id="radioDhcp"></span><button id="count" data-go="leases" hidden></button></div>
+   <div class="radioLinks"><button data-go="join">Rete client <i data-icon="chevron-right"></i></button><button data-go="hotspot">Hotspot <i data-icon="chevron-right"></i></button><button data-go="lan">DHCP <i data-icon="chevron-right"></i></button></div>
+  </div>
+  <small id="radioBlock" hidden></small>
+ </article>
+ <article class="box mobile"><div class="heading"><h3>Rete mobile</h3><i data-icon="signal"></i></div>
+  <strong id="mobileState"></strong><p id="mobileInfo"></p>
+  <button class="text" data-go="lte">Configura APN <i data-icon="arrow-right"></i></button>
+ </article>
+ <article class="box sharing">
+  <div class="heading"><h3>Internet via USB</h3><span id="usbSource"></span></div>
+  <label class="toggle"><div>Gateway USB<small>Gestione · 192.168.5.1</small></div><input type="checkbox" role="switch" id="usbGateway" aria-describedby="usbDetail" disabled></label>
+  <p id="usbDetail"></p>
+ </article>
+ <article class="box resources">
+  <div class="heading"><h3>Dispositivo</h3><span class="sub" id="uptime"></span></div>
+  <div id="meters"></div>
+ </article>
+ </section>
+ <section id="wan" hidden>
+  <article class="box">
+   <div class="heading"><h3>Uscita Internet</h3><span id="wanActive"></span></div>
+   <label>Modalità<select id="wanMode" disabled></select></label>
+   <p id="wanHint"></p>
+   <div id="wanPaths"><div><h3><i data-icon="wifi"></i> Wi-Fi</h3><strong id="wifiCheck"></strong><small id="wifiInfo"></small><button class="text" data-go="wifi">Gestisci Wi-Fi →</button></div>
+    <div><h3><i data-icon="signal"></i> 4G</h3><strong id="mobileCheck"></strong><small id="mobilePath"></small><button class="text" data-go="lte">Configura APN →</button></div></div>
+   <p id="wanReason"></p>
+   <small id="wanError" hidden></small>
+  </article>
+  <article class="box"><div class="heading"><h3>Controlli automatici</h3><button class="text" data-go="journal">Registro →</button></div>
+   <p>Verifica HTTPS ogni 25 s su Wi-Fi e 60 s su 4G. Due esiti negativi attivano la verifica della riserva. Due positivi riportano alla linea preferita. Anche i controlli consumano dati.</p>
+   <p id="wanShare"></p></article>
+ </section>
+ <section id="wifi" hidden>
+ <div class="box mode">
+ <div class="heading"><h3>Modalità Wi-Fi</h3><span id="modeBadge"></span></div>
+ <label class="toggle"><div>Usa come access point<small id="modeInfo"></small></div><input id="apMode" type="checkbox" role="switch" aria-label="Usa come access point"></label>
+ <small id="wifiBlocked" hidden></small><div class="paths">
+ <div><i data-icon="wifi"></i><div><small>Client</small><strong id="clientName"></strong><small id="clientAddress"></small></div></div>
+ <div><i data-icon="radio-tower"></i><div><small>Access point</small><strong id="apName"></strong><small id="apAddress"></small></div></div>
+ </div>
+ </div>
+ <div class="wifiSetup box">
+ <div class="tabs" id="wifiTabs"><button data-pane="joinForm" aria-pressed="true">Rete client</button><button data-pane="hotSettings">Hotspot</button></div>
+ <form class="box" id="joinForm" autocomplete="off">
+ <div class="heading"><h3>Rete client</h3><button class="text" type="button" id="scan"><i data-icon="refresh-cw"></i>Cerca reti</button></div>
+ <div class="hint" id="firstJoin" role="status" hidden></div>
+ <p id="scanInfo" role="status"></p>
+ <label>Rete Wi-Fi<select id="networks" required></select></label>
+ <button class="text" type="button" id="manualJoin">Inserisci una nuova rete a mano <i data-icon="arrow-right"></i></button>
+ <div id="manualFields" hidden>
+ <label>Nome della rete (SSID)<input id="network" maxlength="32" autocapitalize="off" spellcheck="false"></label>
+ <label>Sicurezza<select id="security"><option value="psk">WPA / WPA2 Personal</option><option value="sae">WPA3 Personal</option><option value="open">Rete aperta</option></select></label>
+ <label class="toggle">Rete nascosta<input type="checkbox" role="switch" id="hiddenSSID"></label>
+ </div>
+ <div id="joinKey" hidden>
+ <label>Password della rete<div class="field"><input id="networkPass" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" class="eye" aria-label="Mostra password"><i data-icon="eye"></i></button></div></label>
+ <p id="keyHelp"></p>
+ </div>
+ <div class="hint" id="joinHelp" hidden></div>
+ <footer><button type="reset">Annulla</button><button class="primary" id="connect" disabled><i data-icon="wifi"></i>Connetti</button></footer>
+ </form>
+ <div id="hotSettings" hidden>
+ <form class="box" id="apAccess" data-kind="wifi" autocomplete="off">
+ <label>Nome della rete (SSID)<input name="ssid" required maxlength="32"></label>
+ <label>Nuova password Wi-Fi<div class="field"><input name="password" type="password" minlength="8" maxlength="63" placeholder="Vuoto per mantenerla" autocomplete="new-password"><button type="button" class="eye" aria-label="Mostra password"><i data-icon="eye"></i></button></div></label>
+ <p>Da 8 a 63 caratteri ASCII. Lascia vuoto per mantenere la password attuale.</p>
+ <label>Canale a 2,4 GHz<select name="channel" id="channel"></select></label>
+ <div class="hint"><i data-icon="info"></i><span id="wifiHint"></span></div>
+ <footer></footer></form>
+ <button type="button" class="text" data-go="lan">Indirizzi e DHCP in Rete locale →</button>
+ </div></div>
+ </section>
+ <section id="local" class="shared" hidden>
+ <div class="tabs" id="localTabs"><button data-pane="lan" aria-pressed="true">Hotspot</button><button data-pane="usbCard">USB</button><button data-pane="leasesCard">Lease</button><button data-pane="offersCard">DNS client</button></div>
+ <div id="localState"></div>
+ <div id="lan">
+ <form class="box" data-kind="lan">
+ <div class="hint"><i data-icon="radio-tower"></i><div><strong>Indirizzi e DHCP dell’hotspot</strong><small id="lanHint"></small></div></div>
+ <div class="lanFields"><div><div class="heading"><h3>Indirizzi IPv4</h3><small id="mask"></small></div>
+ <div class="pair"><label>IP del router<input name="gateway" required inputmode="decimal"></label><label>Prefisso di rete<select id="prefix" name="prefix"></select></label></div>
+ <div class="pair"><label>Inizio DHCP<input name="start" placeholder="Automatico" inputmode="decimal"></label><label>Fine DHCP<input name="end" placeholder="Automatico" inputmode="decimal"></label></div>
+ <p>Intervallo automatico con entrambi i campi vuoti.</p>
+ </div></div>
+ <footer></footer></form>
+ </div>
+
+
+ <div id="usbCard" class="box dnsCard" hidden>
+  <div class="heading"><h3>Rete USB</h3><span class="sub">192.168.5.1 /24</span></div>
+  <label class="toggle"><div>Gateway USB<small>Usa la chiavetta come uscita Internet. L’hotspot mantiene il suo gateway.</small></div><input type="checkbox" role="switch" id="gatewayLocal"></label>
+  <label class="toggle"><div>Distribuisci DNS via USB<small>Il computer riceverà i DNS configurati in «DNS client» al rinnovo del DHCP.</small></div><input type="checkbox" role="switch" id="usbOffer"></label>
+  <div class="hint">Il pannello e le richieste DNS dirette a 192.168.5.1 funzionano anche con entrambi gli interruttori spenti.</div>
+  <button class="text" data-go="dns">Configura il servizio DNS →</button>
+ </div>
+ <div id="offersCard" class="box dnsCard" hidden>
+  <h3>DNS distribuiti dal DHCP</h3>
+  <p>Valgono per l’hotspot e, se abilitati, per USB. Lascia vuoto per offrire l’IP del router su ciascuna rete.</p>
+  <div class="pair"><label>DNS primario<input id="offer1" inputmode="decimal" placeholder="Automatico"></label><label>DNS secondario<input id="offer2" inputmode="decimal" placeholder="Facoltativo"></label></div>
+  <div class="hint" id="offerNote"></div>
+  <button class="text" data-go="dns">Configura inoltro e zone DNS →</button>
+ </div>
+ <div id="leasesCard" class="box dnsCard" hidden>
+  <div class="heading"><h3>Lease statici</h3><button class="text" id="addLease">+ Prenota IP</button></div>
+  <small>Il client riceve l’IP riservato al rinnovo DHCP. Scegli una prenotazione per USB o hotspot.</small>
+  <div class="dnsList" id="reserved"></div>
+  <div class="heading"><h3>Lease attivi</h3><button class="text" id="renewList">Aggiorna</button></div>
+  <div class="dnsList" id="liveLeases"></div>
+ </div>
+
+ </section>
+ <section id="dns" class="shared" hidden>
+ <div class="tabs" id="dnsTabs"><button data-pane="resolverCard" aria-pressed="true">Servizio</button><button data-pane="zonesCard">Zone e record</button><button data-pane="ptrCard">PTR</button></div>
+ <div id="resolverState"> <div id="dnsState" hidden><small id="dnsNote" role="status"></small>
+ <div id="dnsActions" hidden><button type="button" class="text" id="dnsCancel">Annulla</button><button class="primary" id="dnsSave">Salva DHCP e DNS</button></div></div>
+</div>
+ <div id="resolverCard" class="box dnsCard">
+  <label class="toggle"><div>Server BIND locale<small>Zone e aggiornamento automatico A e PTR dai lease DHCP.</small></div><input type="checkbox" role="switch" id="useBind"></label>
+  <div id="bindFields">
+   <label class="toggle"><div>Accesso dal Wi-Fi client<small id="clientBindHint"></small></div><input id="clientBind" type="checkbox" role="switch"></label>
+   <div class="pair"><label>Zona per i nomi DHCP<select id="dhcpZone"></select></label>
+   <label>Forwarder di BIND<input id="forwarders" placeholder="8.8.8.8, 8.8.4.4"></label></div>
+  </div>
+  <div id="proxyFields">
+   <label>Inoltro senza BIND<select id="provider"><option value="auto">Automatico · Wi-Fi client o 4G</option><option value="manual">DNS manuali</option></select></label>
+   <label id="manualRow" hidden>DNS a monte<input id="upstream" placeholder="es. 1.1.1.1, 9.9.9.9"></label>
+  </div>
+  <small id="forwardHelp">Puoi indicare fino a quattro IPv4 separati da virgole.</small>
+  <p id="dhcpAdvertised"></p>
+  <button class="text" id="toLan">Modifica DNS offerti dal DHCP →</button>
+ </div>
+
+ <div id="ptrCard" class="box dnsCard" hidden>
+  <div class="heading"><h3>Risoluzione inversa</h3><button class="text" id="addPtr">+ PTR</button></div>
+  <small>Un PTR manuale ha precedenza su A e AAAA collegati e sui lease DHCP. Il SOA delle zone inverse segue la zona DHCP.</small>
+  <div id="ptrRows" class="dnsList"></div>
+ </div>
+ <div id="zonesCard" class="box dnsCard" hidden>
+  <div class="heading"><h3>Zone locali</h3><button class="text" id="addZone">+ Zona</button></div>
+  <select id="zoneList" aria-label="Zona DNS"></select>
+  <div class="heading"><button class="text" id="zoneSOA">SOA e NS</button><button class="text" id="addRecord">+ Record</button><button class="text danger" id="dropZone">Elimina zona</button></div>
+  <small id="zoneNote"></small>
+  <div class="dnsList" id="zoneRecords"></div>
+ </div>
+
+ </section>
+ <section id="lte" hidden>
+ <form class="box" data-kind="lte">
+ <h3>Profilo dati 4G</h3>
+ <div class="hint" id="sim"></div>
+ <label>APN dell’operatore<input name="apn" required maxlength="100" autocapitalize="off" spellcheck="false"></label>
+ <label class="toggle"><div>Connessione automatica<small>Attiva i dati all’avvio e quando la SIM è disponibile. Disattivando, interrompi la connessione mobile.</small></div><input name="auto" type="checkbox" role="switch"></label>
+ <footer></footer></form>
+ </section>
+ <section id="clock" hidden>
+ <div class="systemBar"><button id="openOTA"><i data-icon="refresh-cw"></i>Aggiornamenti<span id="otaDot" class="dot" hidden></span></button><button id="openPassword"><i data-icon="lock-keyhole"></i>Cambia password</button><button id="openArchive"><i data-icon="hard-drive"></i>Backup e ripristino</button></div>
+ <form class="box" data-kind="clock"><h3>Data e ora</h3>
+ <div id="clockread"></div>
+ <label>Fuso orario<select name="zone" id="zone"></select></label>
+ <label class="toggle"><div>Sincronizzazione NTP<small id="ntp"></small></div><input name="ntp" type="checkbox" role="switch"></label>
+ <footer></footer></form>
+ <div class="box detail"><div class="heading" id="sysHeading"><h3>Informazioni di sistema</h3><a id="rescue" href="/recupero" hidden>Recupero USB</a></div><div id="systeminfo"></div></div>
+ </section>
+ <section id="traffic" class="gw" hidden>
+  <div class="tabs" id="chartTabs"><button data-pane="graphCard" aria-pressed="true">Grafico</button><button data-pane="trendCard">Interfacce</button></div>
+  <article class="box" id="graphCard">
+   <div class="heading"><h3>Traffico per interfaccia</h3><span class="sub" id="liveTime" role="status"></span></div>
+   <div class="bar"><label>Interfaccia<select id="graphIface"></select></label>
+    <label>Intervallo<select id="range"><option value="60">1 minuto</option><option value="300" selected>5 minuti</option><option value="600">10 minuti</option><option value="3600">1 ora</option><option value="21600">6 ore</option><option value="86400">24 ore</option><option value="604800">7 giorni</option></select></label>
+    <div class="bar compact"><button id="earlier" aria-label="Periodo precedente">‹</button><button id="zoomIn" aria-label="Ingrandisci">+</button><button id="zoomOut" aria-label="Riduci">−</button><button id="later" aria-label="Periodo seguente">›</button><button id="live">Ora</button></div>
+   </div>
+   <div class="key"><strong id="download"></strong><strong id="upload"></strong></div>
+   <canvas id="graph" role="img" aria-label="Velocità in entrata e uscita"></canvas>
+   <div id="graphRead"></div><div id="counters" class="kpis"></div>
+   <p id="linkInfo"></p><small>Contatori dall’avvio della singola interfaccia. Campioni ogni 2 s per 10 minuti, poi medie al minuto per 7 giorni. I periodi senza dati rimangono vuoti.</small>
+  </article>
+  <article id="trendCard" hidden><div class="heading"><h3>Tutte le interfacce</h3><span class="sub">Ultimo minuto</span></div>
+  <div id="sparks"></div><div id="sparkPages" class="pager"></div></article>
+ </section>
+ <section id="tailnet" hidden>
+  <article class="box">
+   <div class="heading"><h3>Accesso remoto</h3><button class="text" id="tsRefresh">Aggiorna</button></div>
+   <label class="toggle"><div>Abilita Tailscale<small>Avvia il servizio anche dopo un riavvio.</small></div><input type="checkbox" role="switch" id="tsPower" disabled></label>
+   <div class="hint" id="tsStatus" role="status">Lettura…</div>
+   <div id="tsButtons"><button id="tsJoin" class="primary" disabled>Collega account</button>
+   <a id="tsLogin" target="_blank" rel="noopener noreferrer" hidden>Autorizza su Tailscale ↗</a>
+   <button id="tsLogout" class="text danger" disabled>Scollega account</button></div>
+   <p id="tsInfo"></p>
+  </article>
+  <article class="box"><h3>Gestione nella rete privata</h3>
+   <p>Collega il computer alla stessa rete Tailscale. Per il pannello usa HTTPS e le credenziali di PepisGW. Per SSH usa la chiave pubblica già autorizzata.</p>
+   <div id="tsAddress" hidden><a id="tsURL" target="_blank" rel="noopener noreferrer"></a><code id="tsSSH"></code></div>
+   <small>Accesso IPv4 alla sola chiavetta. Nessun inoltro verso i client. DNS e gateway restano quelli di PepisGW.</small>
+   <button data-go="history" class="text">Diagnostica degli avvii →</button>
+  </article>
+ </section>
+ <section id="history" hidden>
+  <article class="box">
+   <div class="heading"><h3>Diagnostica persistente</h3><button class="text" id="historyReload">Aggiorna</button></div>
+   <div class="bootChoice"><label>Avvio<select id="bootList" disabled></select></label>
+    <button class="text" id="bootLogs" disabled>Vedi registro</button><button class="text" id="report" disabled>Esporta JSON</button></div>
+   <div class="hint" id="bootSummary" role="status"></div>
+   <p id="bootLast"></p>
+   <div id="bootEvents"></div>
+   <div class="pager" id="bootPages"></div>
+   <small>Campioni ogni 5 minuti e alle variazioni rilevate. Un’interruzione improvvisa può impedire il salvataggio dell’ultimo evento. Gli indizi richiedono verifica.</small>
+  </article>
+ </section>
+ <section id="journal" class="gw" hidden>
+  <article class="box">
+   <div class="heading"><h3>Registro di sistema</h3><button class="text" data-go="history">Analisi avvii</button><button id="logLive" class="text">Pausa</button></div>
+   <button class="text" id="clearBoot" hidden></button>
+   <div class="bar"><label>Gravità<select id="severity"><option value="7">Tutti i livelli</option><option value="6">Fino a info</option><option value="4">Avvisi ed errori</option><option value="3">Solo errori e superiori</option></select></label>
+    <label>Cerca nei messaggi<input id="logQuery" maxlength="80" type="search" placeholder="Testo del messaggio"></label>
+    <button id="logExport">Esporta pagina</button></div>
+   <div class="pager" id="logPages"><button id="firstPage" aria-label="Eventi più recenti">«</button><button id="newer" aria-label="Pagina precedente">‹</button><span id="logNote" role="status"></span><button id="older" aria-label="Pagina successiva">›</button></div>
+   <div id="events"></div>
+  </article>
+ </section>
+ <section id="tools" class="gw" hidden>
+  <div class="tabs"><button data-pane="testCard" aria-pressed="true">Test</button><button data-pane="invCard">Dispositivi</button><button data-pane="socketCard">Porte locali</button></div>
+  <article class="box" id="testCard">
+   <div class="heading"><h3>Strumenti di rete</h3><span class="sub">Dalla chiavetta</span></div>
+   <form id="diagnostic">
+    <div class="bar"><label>Test<select id="method"><option value="ping">Ping</option><option value="trace">Traceroute</option><option value="dns">DNS · nslookup</option><option value="speed">Test di velocità</option></select></label>
+     <label>Interfaccia<select id="testIface"></select></label></div>
+    <label id="targetRow">Destinazione<input id="target" maxlength="253" placeholder="Nome host o IPv4" required></label>
+    <div id="dnsOptions" class="bar" hidden><label>Record<select id="rr"></select></label><label>Server DNS facoltativo<input id="resolver" placeholder="IPv4 automatico"></label></div>
+    <div id="speedOptions" hidden><label>Traffico del test<select id="volume"><option value="1">Breve · 1,25 MB</option><option value="5">Standard · 6,25 MB</option><option value="20">Esteso · 25 MB</option></select></label>
+    <p>Misura HTTP verso Cloudflare, con una richiesta per direzione. La latenza esclude l’apertura della connessione. Il traffico, oltre ai dati di protocollo, può consumare il piano 4G.</p></div>
+    <small class="lockReason" id="speedLock" hidden>Il test di velocità richiede un’uscita Internet attiva.</small>
+    <button class="primary" id="testStart">Esegui test</button>
+   </form>
+   <div id="speedNumbers" class="kpis"></div><pre id="result" role="status" hidden></pre>
+  </article>
+  <article class="box" id="invCard" hidden>
+   <div class="heading"><h3>Dispositivi</h3><button class="text" id="inspect">Aggiorna elenco</button></div>
+   <div class="bar"><label>Interfaccia<select id="invIface"></select></label><label>Rete o maschera facoltativa<input id="cidr" placeholder="192.168.1.0/24"></label></div>
+   <p id="invNote">Dati dalle tabelle dei vicini e dai contratti DHCP della chiavetta.</p><div id="hosts"></div>
+  </article>
+  <article class="box" id="socketCard" hidden>
+   <div class="heading"><h3>Porte della chiavetta</h3><button class="text" id="reloadPorts">Aggiorna elenco</button></div>
+   <label>Interfaccia<select id="portIface"></select></label>
+   <p id="portsNote">Socket TCP in ascolto e porte UDP locali.</p><div id="ports"></div>
+  </article>
+ </section>
+ <section id="containers" class="gw" hidden>
+  <div class="tabs" id="dockerTabs"><button data-pane="dockerState" aria-pressed="true">Container</button><button data-pane="dockerImages">Immagini</button><button data-pane="dockerVolumes">Dischi</button><button data-pane="dockerNew">Crea</button></div>
+  <div id="storeRow" hidden><label>Destinazione Docker<select id="storeSelect"><option value="internal">Interno</option></select></label><small id="storeInfo"></small></div>
+  <article class="box" id="dockerState">
+   <div class="heading"><h3>Docker · ARM64</h3><button id="dockerRefresh" class="text">Aggiorna elenco</button></div>
+   <p id="engine" role="status"></p><pre id="dockerOutput" role="status" hidden></pre>
+   <div id="running"></div>
+  </article>
+  <article class="box" id="dockerImages" hidden><h3>Immagini</h3>
+   <small id="downloadLock" class="lockReason" hidden>Collega una linea Internet per verificare e scaricare immagini.</small>
+   <form id="pullForm"><div class="bar"><label>Immagine da Docker Hub<input id="pullName" placeholder="nginx:alpine" maxlength="140" required></label>
+    <button class="primary">Verifica spazio</button></div></form>
+   <div id="sizeCheck" hidden><div class="kpis" id="spaceNumbers"></div><p id="spaceInfo" role="status"></p><button class="primary" id="downloadImage">Scarica</button></div>
+   <p>Scarica solo immagini ARM64 fidate e leggere. Serve Internet. Il download può consumare molti dati mobili e spazio su disco.</p><div id="images"></div>
+  </article>
+  <article class="box" id="dockerVolumes" hidden>
+   <div class="heading"><h3>Dischi di rete</h3><button class="primary" id="addDisk">Aggiungi disco</button></div>
+   <p>Usa una cartella SSHFS dedicata per il sistema Docker completo. Per i soli dati puoi usare anche Samba o NFS.</p>
+   <div id="disks"></div>
+   <small>Al riavvio ricollega il disco prima di avviare i container. Le credenziali rimangono sulla chiavetta fino alla rimozione del profilo.</small>
+  </article>
+  <article class="box" id="dockerNew" hidden><h3>Nuovo container</h3>
+   <form id="createForm">
+    <label>Immagine nella destinazione scelta<select id="localImages" required></select></label>
+    <div class="bar"><label>Nome<input id="containerName" maxlength="40" placeholder="es. sito" required></label>
+    <label>Memoria massima<select id="memory"><option value="16">16 MiB</option><option value="32" selected>32 MiB</option><option value="48">48 MiB</option><option value="64">64 MiB</option><option value="96">96 MiB</option></select></label></div>
+    <div class="bar"><label>Porta Wi-Fi TCP<input type="number" min="1024" max="65535" id="hostPort" placeholder="es. 8080"></label>
+     <label>Porta del container<input type="number" min="1" max="65535" id="guestPort" placeholder="es. 80"></label></div>
+    <p id="newLimits"></p>
+    <div class="bar" id="additionalDisk"><label>Cartella dati facoltativa<select id="dataDisk"></select></label>
+     <label id="destRow" hidden>Cartella nel container<input id="diskDestination" value="/data" maxlength="160"></label>
+     <label class="toggle" id="rwRow" hidden>Scrittura<input type="checkbox" role="switch" id="diskRW"></label></div>
+    <p>Le porte sono facoltative. Se pubblicate, sono accessibili via Wi-Fi senza il login di PepisGW.</p>
+    <small id="createLock" class="lockReason" hidden></small>
+    <button class="primary">Crea e avvia</button>
+   </form>
+  </article>
+ </section>
+ </div>
+</main>
+</div>
+<dialog id="updates" aria-labelledby="updatesTitle">
+ <div class="decisionHeader"><svg aria-hidden="true"><use href="/icons.svg#refresh-cw"></use></svg><h3 id="updatesTitle">Aggiornamenti PepisGW</h3></div>
+ <div class="otaVersions"><div><small>Installata</small><strong id="otaCurrent"></strong></div><div><small>Ultima stabile</small><strong id="otaLatest"></strong></div></div>
+ <small id="otaWhen"></small><p id="otaMessage" role="status"></p>
+ <p>Controllo giornaliero automatico. L’installazione richiede la tua conferma.</p>
+ <a href="https://github.com/spacecdr/PepisGW/releases/latest" target="_blank" rel="noopener noreferrer">Note di rilascio ↗</a>
+ <footer><button id="closeOTA">Chiudi</button><button class="text" id="checkOTA">Controlla ora</button><button class="primary" id="installOTA" hidden>Installa</button></footer>
+</dialog>
+<dialog id="credentials" aria-labelledby="adminTitle">
+ <form id="changePassword"><input type="text" name="username" value="admin" autocomplete="username" hidden readonly>
+  <h3 id="adminTitle">Password di admin</h3>
+  <p>Accesso Wi-Fi e Tailscale. Le altre sessioni verranno chiuse. L’accesso USB resta libero.</p>
+  <label>Password attuale<input type="password" id="currentPass" autocomplete="current-password" required></label>
+  <label>Nuova password<input type="password" id="newPass" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+  <label>Conferma password<input type="password" id="repeatPass" autocomplete="new-password" required></label>
+  <small id="passHelp"></small>
+  <footer><button type="button" id="cancelPassword">Annulla</button><button class="primary" id="savePassword" disabled>Salva password</button></footer>
+ </form>
+</dialog>
+<dialog id="archive" aria-labelledby="archiveTitle">
+ <h3 id="archiveTitle">Backup e ripristino</h3>
+ <div class="tabs" id="archiveTabs"><button id="exportTab" aria-pressed="true">Crea backup</button><button id="importTab" aria-pressed="false">Ripristina</button></div>
+ <form id="archiveForm" autocomplete="off">
+  <p id="archiveIntro">Archivio cifrato di hotspot, reti Wi-Fi e relative password, APN, DHCP, DNS, WAN, USB, fuso orario e NTP.</p>
+  <div id="importFields" hidden>
+   <input type="file" id="archiveFile" accept=".pepisgw" hidden>
+   <button id="chooseFile" type="button"><i data-icon="hard-drive"></i>Scegli file</button><small id="fileName"></small>
+   <label class="toggle"><div>Ripristina anche gateway e DNS USB<small>Può cambiare la connessione del computer.</small></div><input id="includeUSB" type="checkbox" role="switch"></label>
+  </div>
+  <label>Passphrase del backup<input id="archivePass" type="password" required autocomplete="off" minlength="12" maxlength="256"></label>
+  <label id="repeatLabel">Conferma passphrase<input id="archiveRepeat" type="password" autocomplete="off"></label>
+  <small id="archiveHelp"></small>
+  <p class="archiveNote">Restano esclusi password di sistema e admin, identità Tailscale, chiavi SSH, certificati, dischi e container Docker.</p>
+  <footer><button type="button" id="cancelArchive">Chiudi</button><button class="primary" id="archiveAction" disabled>Scarica backup</button></footer>
+ </form>
+</dialog>
+<dialog id="dnsEditor" aria-labelledby="dnsTitle"><form id="dnsForm" autocomplete="off">
+ <h3 id="dnsTitle"></h3><div id="dnsFields"></div><small id="dnsHelp"></small><p id="dnsErr" role="alert"></p>
+ <footer><button type="button" id="dnsClose">Annulla</button><button class="primary">Salva</button></footer>
+</form></dialog>
+<dialog id="diskDialog">
+ <form id="diskForm" autocomplete="off">
+  <h3>Collega un disco di rete</h3>
+  <div class="pair"><label>Nome locale<input id="diskName" maxlength="31" pattern="[a-z0-9][a-z0-9_\-]{0,30}" placeholder="es. archivio" required></label>
+   <label>Protocollo<select id="diskProtocol"><option value="sshfs">SSHFS</option><option value="smb">Samba · SMB 3</option><option value="nfs4">NFS v4</option><option value="nfs3">NFS v3</option></select></label></div>
+  <div class="pair"><label>Server<input id="diskHost" placeholder="Hostname o IPv4" required></label>
+   <label id="sshPortRow">Porta SSH<input type="number" id="sshPort" min="1" max="65535" value="22"></label>
+   <label id="sharePath"><span id="diskPathLabel">Percorso remoto</span><input id="diskPath" maxlength="240" required placeholder="/dati"></label></div>
+  <div class="pair" id="shareAuth"><label>Utente<input id="diskUser" maxlength="64" required></label>
+   <label>Password<input type="password" id="diskPassword" maxlength="512" autocomplete="new-password" placeholder="Vuota per usare la chiave"></label></div>
+  <div id="sshVerify"><button type="button" class="text" id="checkHost">Leggi impronta e chiave pubblica</button>
+   <div id="fingerprints" hidden><small>Confronta l’impronta Ed25519 con quella fornita dal server.</small>
+    <code id="fingerprint"></code><small>Per l’accesso senza password, autorizza questa chiave pubblica sul server.</small><code id="diskKey"></code>
+    <label class="toggle">Ho verificato l’impronta<input type="checkbox" id="trusted" required></label></div>
+  </div>
+  <label id="purposeRow" hidden>Utilizzo della condivisione<select id="storeSize">
+   <option value="0">Cartella dati</option>
+   <option value="512">Sistema Docker · 512 MiB</option>
+   <option value="1024">Sistema Docker · 1 GiB</option>
+   <option value="2048">Sistema Docker · 2 GiB</option>
+   <option value="4096">Sistema Docker · 4 GiB</option>
+   <option value="8192">Sistema Docker · 8 GiB</option>
+   <option value="16384">Sistema Docker · 16 GiB</option>
+   <option value="32768">Sistema Docker · 32 GiB</option>
+  </select></label>
+  <small id="storeHint" hidden>Usa solo un server fidato e una condivisione privata dedicata. Verrà creato un disco virtuale in scrittura. Interruzioni della rete possono danneggiarlo. Un solo archivio di rete attivo alla volta.</small>
+  <label class="toggle" id="writeRow">Consenti scrittura sul disco<input type="checkbox" role="switch" id="writable"></label>
+  <small id="diskHint"></small><p id="diskError" role="status" hidden></p>
+  <footer><button type="button" id="cancelDisk">Annulla</button><button class="primary" id="saveDisk">Salva e collega</button></footer>
+ </form>
+</dialog>
+<dialog id="detailLog"><h3 id="logHeading"></h3><small id="logMeta"></small><p id="logMessage"></p><footer><button id="closeLog" class="primary">Chiudi</button></footer></dialog>
+<dialog id="confirm" class="decision" aria-labelledby="question" aria-describedby="summary"><div class="decisionHeader"><svg aria-hidden="true"><use href="/icons.svg#settings-2"></use></svg><h3 id="question"></h3></div><p id="summary"></p><footer><button id="cancel" autofocus>Annulla</button><button class="primary" id="apply">Applica</button></footer></dialog>
+</body></html>

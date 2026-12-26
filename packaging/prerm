@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if [ "$1" = remove ];then
+    systemctl disable --now pepisgw-check.timer pepispanel.service pepisgw-history.service pepisgw-dns.service pepisgw-wan.service pepisgw-awake.service pepisgw-swap.service pepispanel-usb@restore.service
+    echo "Conservati profili di rete, dati e configurazione del dispositivo."
+fi

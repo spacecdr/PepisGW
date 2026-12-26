@@ -1,0 +1,13 @@
+[Unit]
+Description=PepisGW - zram e riserva swap
+After=local-fs.target
+Before=docker.service pepispanel.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/pepispanel/swap.sh
+RemainAfterExit=yes
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

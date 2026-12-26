@@ -1,0 +1,46 @@
+#!/bin/sh
+# Local-only check of TLS, authentication and isolation with a private test key.
+set -eu
+cd "$(dirname "$0")/.."
+unshare -n sh -eu <<'LAB'
+ip link set lo up
+ip link add tailscale0 type veth peer name peer
+ip addr add 100.88.10.1/24 dev tailscale0
+ip link set tailscale0 up
+unshare -n sleep 80 &
+client=$!
+server=''
+temp=$(mktemp -d /run/pgw-web.XXXXXX)
+trap 'kill "$client" $server 2>/dev/null || true; rm -rf "$temp"' EXIT
+sleep .3
+ip link set peer netns "$client"
+nsenter -t "$client" -n ip addr add 100.88.10.2/24 dev peer
+nsenter -t "$client" -n ip link set peer up
+nft -f pepisgw-tailnet.nft
+nft -f pepisgw-tailnet.nft
+export temp
+python3 -B - <<'PY' &
+import os,hashlib,secrets,server,device
+device.DATA=device.Path(os.environ['temp'])
+key=secrets.token_hex(16)
+salt=b'test'
+(device.DATA/'admin').write_bytes(salt+b':'+hashlib.pbkdf2_hmac('sha256',key.encode(),salt,240000))
+(device.DATA/'body').write_text(server.json.dumps(dict(user='admin',password=key)))
+device.snapshot=lambda:{'version':device.VERSION}
+server.listen('tailscale0',443)
+PY
+server=$!
+sleep 2
+url=https://100.88.10.1
+req() {
+    nsenter -t "$client" -n curl --noproxy '*' -ksS --max-time 6 -H "Origin: $url" -H "X-Pepis: 1" -H "Content-Type: application/json" -b "$temp/cookie" -c "$temp/cookie" -o "$temp/reply" -w '%{http_code}' "$@"
+}
+test "$(req "$url/api/status")" = 401
+test "$(req "$url/recupero")" = 404
+test "$(req --data-binary @"$temp/body" "$url/api/login")" = 200
+test "$(req "$url/api/status")" = 200
+grep -q '"remote": true' "$temp/reply"
+grep -q '"usb": false' "$temp/reply"
+test "$(req -d '{"op":"off"}' "$url/api/tailnet")" = 403
+echo "HTTPS Tailscale, sessione e blocco gestione remota OK"
+LAB

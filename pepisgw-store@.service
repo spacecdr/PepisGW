@@ -1,0 +1,13 @@
+[Unit]
+Description=PepisGW - archivio Docker %i
+BindsTo=pepisgw-volume@%i.service
+After=pepisgw-volume@%i.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/pepispanel/storage.py open %i
+ExecStop=/usr/bin/python3 -B /opt/pepispanel/storage.py close %i
+TimeoutStartSec=120
+TimeoutStopSec=90

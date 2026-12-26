@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PepisGW · OpenStick UZ801</title>
+<meta name="description" content="Gestisci Wi-Fi, 4G, DHCP, DNS e container sulla tua OpenStick UZ801. Pannello web per Debian 13 ARM64 con aggiornamenti OTA firmati.">
+<meta name="theme-color" content="#090f16">
+<meta property="og:image" content="https://spacecdr.github.io/PepisGW/img/desktop.png">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<header><nav><a class="brand" href="#inizio"><img src="favicon.svg" alt="" width="34" height="34"><b>Pepis<span>GW</span></b></a>
+<div><a href="#funzioni">Funzioni</a><a href="#installa">Installazione</a><a href="#faq">FAQ</a><a href="https://github.com/spacecdr/PepisGW">GitHub ↗</a></div></nav></header>
+<main id="inizio">
+<section class="hero">
+<div class="copy">
+<p class="label"><i></i> OPENSTICK UZ801 &nbsp; / &nbsp; DEBIAN 13 ARM64</p>
+<h1>La tua rete,<br><em>in una chiavetta.</em></h1>
+<p class="lead">Usa la tua OpenStick come client Wi-Fi o hotspot 4G. Con PepisGW scegli come collegarti, gestisci i dispositivi e controlli il traffico dal browser.</p>
+<div class="actions"><a class="cta" href="#installa">Installa PepisGW <span>↓</span></a><a class="secondary" href="https://github.com/spacecdr/PepisGW/releases/latest">Ultima release ↗</a></div>
+<p class="meta">v2.0 &nbsp; · &nbsp; Pacchetto .deb &nbsp; · &nbsp; Aggiornamenti firmati</p>
+</div>
+<figure>
+<div class="screen"><div class="chrome"><b></b><b></b><b></b><span>192.168.5.1</span></div><a href="img/desktop.png"><img src="img/desktop.png" alt="Panoramica desktop, modalità client" width="1920" height="1170"></a></div>
+<a class="phone" href="img/mobile.png"><img src="img/mobile.png" alt="Panoramica da smartphone in modalità hotspot" width="585" height="1178"></a>
+<figcaption>Esempi desktop e mobile con dati dimostrativi</figcaption>
+</figure>
+</section>
+<section id="funzioni">
+<p class="label">01 &nbsp; / &nbsp; IL PANNELLO</p>
+<h2>Dal segnale ai singoli servizi.</h2>
+<div class="features">
+<article><span>01</span><h3>Wi-Fi e 4G</h3><p>Salva reti, scegli la connessione preferita o passa al 4G quando il Wi-Fi perde Internet. In hotspot il Wi-Fi è dedicato ai client.</p></article>
+<article><span>02</span><h3>Gateway USB</h3><p>Apri il pannello via cavo e decidi se condividere anche Internet. Gateway e DNS USB hanno controlli indipendenti.</p></article>
+<article><span>03</span><h3>DHCP e DNS</h3><p>Riserva gli indirizzi per MAC, pubblica i nomi locali con BIND e collega i record inversi ai lease.</p></article>
+<article><span>04</span><h3>Traffico e diagnosi</h3><p>Esplora i grafici per interfaccia, ingrandisci lo storico o consulta i log degli avvii precedenti.</p></article>
+<article><span>05</span><h3>Container ARM64</h3><p>Controlla lo spazio prima del download, scegli i limiti di memoria e collega archivi di rete per i dati.</p></article>
+<article><span>06</span><h3>Gestione remota</h3><p>Associa il dispositivo alla tua rete Tailscale. Proteggi le impostazioni con un backup cifrato.</p></article>
+</div></section>
+<section id="installa" class="split">
+<div><p class="label">02 &nbsp; / &nbsp; INSTALLAZIONE</p><h2>Un comando da SSH.</h2><p>Parti da una UZ801 dedicata con Debian 13 ARM64, NetworkManager e interfacce USB funzionanti. Ti serviranno una connessione Internet e i privilegi di root.</p>
+<a href="https://github.com/spacecdr/PepisGW/blob/main/install.sh">Leggi lo script ↗</a> &nbsp; <a href="https://github.com/spacecdr/PepisGW/blob/main/FAQ.md#pacchetto">Verifica il .deb ↗</a></div>
+<div class="terminal">
+<div class="switches"><button aria-pressed="true" data-tool="curl">curl</button><button aria-pressed="false" data-tool="wget">wget</button><button id="copy">Copia</button></div>
+<code id="command">curl -fsSL https://raw.githubusercontent.com/spacecdr/PepisGW/main/install.sh | sh</code>
+<small id="result" aria-live="polite">Esegui il comando sulla chiavetta come root.</small>
+<p>Salva prima una copia della configurazione. Il programma aggiorna anche i profili e i servizi di rete. L’accesso USB a <b>192.168.5.1</b> è amministrativo e senza password. Collega solo computer fidati.</p></div>
+</section>
+<section class="split update">
+<a href="img/updates.png"><img src="img/updates.png" alt="Dialogo aggiornamenti con versione installata e ultima stabile" loading="lazy" width="1920" height="1170"></a>
+<div><p class="label">03 &nbsp; / &nbsp; OTA</p><h2>Decidi tu quando aggiornare.</h2>
+<p>Il pannello controlla ogni giorno le release stabili di GitHub. Puoi avviare subito una verifica in <b>Sistema → Aggiornamenti</b>. Quando confermi, la chiavetta controlla firma e integrità del pacchetto completo.</p><a href="https://github.com/spacecdr/PepisGW/releases">Cronologia delle release ↗</a></div>
+</section>
+<section id="faq"><p class="label">04 &nbsp; / &nbsp; DOMANDE FREQUENTI</p><h2>Prima di collegarti.</h2>
+<details><summary>Come recupero le credenziali iniziali?</summary><p>Per una nuova installazione esegui <code>sudo cat /var/lib/pepispanel/first-login</code> su SSH. L’aggiornamento mantiene le password esistenti. Cambiale dopo il primo accesso.</p></details>
+<details><summary>Posso passare da una versione senza numero alla più recente?</summary><p>Sì. Esegui lo script via SSH sulla chiavetta compatibile. Le migrazioni sono incluse nel pacchetto. Dalla 2.0 puoi usare il pannello per le release successive.</p></details>
+<details><summary>Posso usare il pannello senza SIM?</summary><p>Sì. In modalità client puoi usare una rete Wi-Fi esistente. L’hotspot senza connessione 4G consente la comunicazione locale.</p></details>
+<details><summary>Come evito che la chiavetta cambi la rete del computer?</summary><p>Lascia spenti il gateway USB e la distribuzione dei DNS via USB. Rinnova il lease del computer se conserva la configurazione precedente.</p></details>
+<details><summary>Posso installarlo su una chiavetta Android?</summary><p>Il pacchetto richiede Debian già avviato sulla UZ801. Verifica prima il modello, il kernel e la compatibilità delle interfacce.</p></details>
+<div class="actions"><a href="https://github.com/spacecdr/PepisGW/blob/main/FAQ.md">FAQ tecniche e comandi ↗</a><a href="https://github.com/spacecdr/PepisGW/blob/main/MANUALE.md">Manuale ↗</a></div>
+</section>
+</main><footer><strong>PepisGW</strong><a href="https://github.com/spacecdr/PepisGW">spacecdr / PepisGW ↗</a></footer>
+<script>
+const command=document.getElementById('command'),result=document.getElementById('result');
+const tabs=document.querySelectorAll('[data-tool]');
+for(const t of tabs)t.onclick=()=>{
+  tabs.forEach(b=>b.setAttribute('aria-pressed',String(t===b)));
+  command.textContent=(t.dataset.tool==='wget'?'wget -qO- ':'curl -fsSL ')+'https://raw.githubusercontent.com/spacecdr/PepisGW/main/install.sh | sh';
+};
+document.getElementById('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(command.textContent);result.textContent='Comando copiato. Eseguilo sulla chiavetta come root.'}
+  catch{const range=document.createRange();range.selectNodeContents(command);getSelection().removeAllRanges();getSelection().addRange(range);result.textContent='Comando selezionato. Usa Copia sul tuo dispositivo.'}
+};
+</script></body></html>

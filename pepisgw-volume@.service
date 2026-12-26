@@ -1,0 +1,14 @@
+[Unit]
+Description=PepisGW - disco remoto %i
+After=network.target
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/pepispanel/volumes.py attach %i
+ExecStop=/usr/bin/python3 -B /opt/pepispanel/volumes.py detach %i
+TimeoutStartSec=35
+TimeoutStopSec=20
+NoNewPrivileges=yes

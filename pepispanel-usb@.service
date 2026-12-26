@@ -1,0 +1,16 @@
+[Unit]
+Description=PepisGW - gateway USB e opzioni DHCP (%i)
+After=local-fs.target nftables.service
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/pepispanel/usb_gateway.py %i
+TimeoutStartSec=20
+ProtectHome=true
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_KILL CAP_DAC_OVERRIDE
+
+[Install]
+WantedBy=NetworkManager.service
+DefaultInstance=restore

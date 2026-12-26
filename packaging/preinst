@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+[ "$(dpkg --print-architecture)" = arm64 ] && [ "$(cut -d. -f1 /etc/debian_version)" = 13 ] || { echo "Richiesto Debian 13 ARM64"; exit 1; }
+for name in wlan0 usb0 usb1; do
+    test -e /sys/class/net/$name || { echo "OpenStick non compatibile. Interfaccia $name assente."; exit 1; }
+done
+test -d /run/systemd/system
+

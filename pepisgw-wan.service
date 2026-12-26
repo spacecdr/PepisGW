@@ -1,0 +1,27 @@
+[Unit]
+Description=PepisGW - selezione Internet e controllo WAN
+Before=NetworkManager.service pepispanel.service
+After=local-fs.target
+
+[Service]
+Type=exec
+ExecStartPre=/usr/bin/python3 -B /opt/pepispanel/wan.py prepare
+ExecStart=/usr/bin/python3 -Bu /opt/pepispanel/wan.py
+Restart=on-failure
+RestartSec=4
+RuntimeDirectory=pepisgw-wan
+RuntimeDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+TasksMax=12
+
+[Install]
+WantedBy=multi-user.target

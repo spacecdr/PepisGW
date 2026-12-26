@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PepisGW · Recupero USB</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tools.css"><script defer src="/feedback.js"></script><script defer src="/recovery.js"></script>
+<style>.panel{max-width:620px;margin:6vh auto;padding:20px}.panel h1{margin-top:20px}button{margin:8px 0 16px;padding:12px;background:#20384b;border-radius:10px}a{color:var(--green)}#state{white-space:pre-line}</style></head>
+<body><div id="bubbles" aria-label="Notifiche" aria-live="polite"></div><div class="panel"><a href="/">← PepisGW</a><h1>Recupero USB</h1>
+<div class="box"><p id="state" role="status">Lettura dello stato…</p>
+<button data-op="status">Aggiorna</button>
+<h3>Gateway USB</h3><p>Interrompe l’inoltro USB e mantiene le impostazioni DNS. L’indirizzo 192.168.5.1 rimane raggiungibile. Rinnova il DHCP sul computer.</p>
+<button data-op="gatewayOff">Disattiva gateway USB</button>
+<h3>Internet / WAN</h3><p>Riavvia i controlli mantenendo la preferenza e il gateway USB.</p>
+<button data-op="restartWAN">Riavvia servizio WAN</button>
+<h3>DNS dell’hotspot</h3><p>Ricarica il servizio mantenendo zone e prenotazioni.</p>
+<button data-op="restartDNS">Riavvia servizio DNS</button>
+<section id="remote" hidden><h3>Archivio Docker di rete</h3><p>Arresta i container sull’archivio e chiede lo smontaggio del disco virtuale. L’operazione può richiedere alcuni minuti. Attendi prima di scollegare il server.</p>
+<button data-op="stopStorage">Arresta Docker di rete</button></section>
+</div></div></body></html>

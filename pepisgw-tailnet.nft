@@ -1,0 +1,16 @@
+add table inet pepisgw_tailnet
+flush table inet pepisgw_tailnet
+table inet pepisgw_tailnet {
+ chain incoming {
+  type filter hook input priority -20; policy accept;
+  iifname "tailscale0" ct state established,related accept
+  iifname "tailscale0" ip saddr 100.64.0.0/10 ip daddr 100.64.0.0/10 tcp dport { 22, 443 } accept
+  iifname "tailscale0" ip protocol icmp icmp type echo-request accept
+  iifname "tailscale0" drop
+ }
+ chain transit {
+  type filter hook forward priority -20; policy accept;
+  iifname "tailscale0" drop
+  oifname "tailscale0" drop
+ }
+}

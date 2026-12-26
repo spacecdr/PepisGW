@@ -1,0 +1,2 @@
+ACTION=="add", TEST=="power/control", ATTR{power/control}="on"
+ACTION=="online", SUBSYSTEM=="cpu", TEST=="cpuidle/state1/disable", ATTR{cpuidle/state1/disable}="1"

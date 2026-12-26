@@ -1,0 +1,15 @@
+[Unit]
+Description=PepisGW - controllo delle release firmate
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/pepispanel/ota.py check
+TimeoutStartSec=120
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ReadWritePaths=/var/lib/pepispanel
+

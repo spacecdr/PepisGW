@@ -1,0 +1,11 @@
+Package: pepisgw
+Version: @VERSION@
+Architecture: arm64
+Maintainer: PepisGW <3207530+spacecdr@users.noreply.github.com>
+Section: admin
+Priority: optional
+Depends: python3, python3-dbus, python3-cryptography, network-manager, modemmanager, dnsmasq-base, bind9, bind9-utils, bind9-dnsutils, ca-certificates, openssl, openssh-server, openssh-client, docker.io, docker-cli, iproute2, iputils-ping, iputils-arping, nftables, iw, traceroute, curl, sshfs, cifs-utils, libfuse2t64, libnfs14, fastfetch, systemd, util-linux, kmod, wpasupplicant
+Homepage: https://spacecdr.github.io/PepisGW/
+Description: PepisGW management panel for OpenStick UZ801
+ Local Wi-Fi, DHCP, DNS and mobile gateway management for Debian 13 ARM64.
+ Includes signed OTA updates. Requires OpenStick networking and kernel.

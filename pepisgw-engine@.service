@@ -1,0 +1,12 @@
+[Unit]
+Description=PepisGW - Docker su disco %i
+BindsTo=pepisgw-runtime@%i.service pepisgw-store@%i.service
+After=pepisgw-runtime@%i.service pepisgw-store@%i.service
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/python3 -B /opt/pepispanel/storage.py verify %i
+ExecStart=/usr/sbin/dockerd --config-file=/opt/pepispanel/docker-daemon.json --data-root=/run/pgw-engine/fs/docker --storage-driver=overlay2 --exec-root=/run/pgw-engine/exec --pidfile=/run/pgw-engine/docker.pid --host=unix:///run/pgw-engine/docker.sock --containerd=/run/pgw-engine/ct.sock --bridge=pgwstore0 --iptables=false --ip-masq=false --userland-proxy=true
+Delegate=yes
+TimeoutStartSec=65
+TimeoutStopSec=75

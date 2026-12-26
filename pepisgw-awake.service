@@ -1,0 +1,18 @@
+[Unit]
+Description=PepisGW - alimentazione e recupero USB
+After=NetworkManager.service usb-gadget.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStartPre=+/usr/bin/python3 -B -u /opt/pepispanel/awake.py cpu
+ExecStart=/usr/bin/python3 -B -u /opt/pepispanel/awake.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectHome=true
+PrivateTmp=true
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN CAP_DAC_OVERRIDE
+
+[Install]
+WantedBy=multi-user.target

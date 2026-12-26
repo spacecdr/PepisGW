@@ -1,0 +1,12 @@
+[Unit]
+Description=PepisGW - containerd su disco %i
+BindsTo=pepisgw-store@%i.service
+After=pepisgw-store@%i.service
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/python3 -B /opt/pepispanel/storage.py verify %i
+ExecStart=/usr/bin/containerd --config /run/pgw-engine/runtime.toml
+Delegate=yes
+TimeoutStartSec=45
+TimeoutStopSec=30

@@ -1,0 +1,23 @@
+[Unit]
+Description=PepisGW - cronologia diagnostica indipendente
+After=local-fs.target systemd-journald.service
+Before=pepispanel.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -Bu /opt/pepispanel/history.py
+StateDirectory=pepisgw-history
+StateDirectoryMode=0700
+UMask=0077
+Restart=always
+RestartSec=8
+TimeoutStopSec=15
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryMax=42M
+[Install]
+WantedBy=multi-user.target

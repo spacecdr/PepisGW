@@ -1,0 +1,18 @@
+[Unit]
+Description=PepisGW - autorizzazione locale Tailscale
+After=tailscaled.service
+BindsTo=tailscaled.service
+
+[Service]
+Type=exec
+ExecStart=/bin/sh -ec 'exec /usr/bin/tailscale up --json --timeout=150s --accept-dns=false --accept-routes=false --ssh=false --advertise-exit-node=false >/run/pepisgw-join/result'
+RuntimeDirectory=pepisgw-join
+RuntimeDirectoryMode=0700
+UMask=0077
+StandardOutput=null
+StandardError=null
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
