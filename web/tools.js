@@ -18,11 +18,11 @@ const say=(id,text,bad=false)=>{
 function units(n,labels,base=1000){
   let i=0;
   while(n>=base && i<labels.length-1){n/=base;i++;}
-  return n.toLocaleString('it-IT',{maximumFractionDigits:i?2:0})+' '+labels[i];
+  return n.toLocaleString(gwLocale,{maximumFractionDigits:i?2:0})+' '+labels[i];
 }
 const rate=n=>units(n,['bit/s','kbit/s','Mbit/s','Gbit/s']);
 const bytes=n=>units(n,['B','KiB','MiB','GiB','TiB'],1024);
-const stamp=t=>new Date(t*1000).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const stamp=t=>new Date(t*1000).toLocaleString(gwLocale,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 function metrics(id,list){
   $(id).replaceChildren(...list.map(([name,value])=>{
     const item=el('div');
@@ -60,9 +60,9 @@ all('[data-pane]').forEach(btn=>btn.onclick=()=>pane(btn.dataset.pane));
 function pager(node,index,count,select){
   const prev=action('‹',()=>select(index-1)),next=action('›',()=>select(index+1));
   prev.disabled=index===0;next.disabled=index>=count-1;
-  prev.setAttribute('aria-label','Pagina precedente');
-  next.setAttribute('aria-label','Pagina successiva');
-  node.replaceChildren(prev,el('span','Pagina '+(index+1)+' di '+count),next);
+  prev.setAttribute('aria-label',tr('Pagina precedente'));
+  next.setAttribute('aria-label',tr('Pagina successiva'));
+  node.replaceChildren(prev,el('span',tr('Pagina ')+(index+1)+tr(' di ')+count),next);
   node.hidden=count<2;
 }
 let sparkPage=0;
@@ -93,7 +93,7 @@ function chart(canvas,points,start,end,big=false,cursor){
     c.fillText(stamp(start),x0,h-4);
     c.textAlign='right';
     c.fillText(stamp(end),w-x0,h-4);
-    if(!points.length){c.textAlign='center';c.fillText('Nessun dato per questo intervallo',w/2,h/2);}
+    if(!points.length){c.textAlign='center';c.fillText(tr('Nessun dato per questo intervallo'),w/2,h/2);}
   }
   for(const [index,color] of [[1,'#61e5c4'],[2,'#77b7fe']]){
     const fade=c.createLinearGradient(0,y0,0,bottom);
@@ -131,18 +131,18 @@ function mainChart(offset){
   const near=points.length && Number.isFinite(t)?points.reduce((a,b)=>Math.abs(t-a[0])<Math.abs(t-b[0])?a:b):null;
   chart($('graph'),points,start,end,true,near);
   $('graphRead').textContent=near?stamp(near[0])+' · ↓ '+rate(near[1])+' · ↑ '+rate(near[2]):
-    (graphEnd?'Storico · ':'In diretta · ')+points.length+' campioni visualizzati';
+    (graphEnd?tr('Storico · '):tr('In diretta · '))+points.length+tr(' campioni visualizzati');
 }
 function renderSeries(s){
   series=s;
   focus=s.iface;
-  options('graphIface',s.links.map(i=>[i.name,i.name+(i.up?' · attiva':' · inattiva')]));
+  options('graphIface',s.links.map(i=>[i.name,i.name+(i.up?tr(' · attiva'):tr(' · inattiva'))]));
   $('graphIface').value=focus;
   $('live').disabled=$('later').disabled=!graphEnd;
   $('earlier').disabled=s.start<=s.now-604800;
   $('zoomIn').disabled=$('range').selectedIndex===0;
   $('zoomOut').disabled=$('range').selectedIndex===$('range').length-1;
-  say('liveTime',s.warning || (graphEnd?'Storico':'● Live · 2 s'),!!s.warning);
+  say('liveTime',s.warning || (graphEnd?tr('Storico'):'● Live · 2 s'),!!s.warning);
   const i=s.links.find(i=>i.name===focus);
   const last=graphEnd?s.points.at(-1):i?.trend.at(-1) && [s.now,...i.trend.at(-1)];
   $('download').textContent='↓ '+(last?rate(last[1]):'—');
@@ -150,9 +150,9 @@ function renderSeries(s){
   mainChart();
   if(i){
     const c=i.counts;
-    metrics('counters',[['Ricevuti',bytes(c[0])],['Trasmessi',bytes(c[4])],['Pacchetti ↓ ↑',c[1]+' / '+c[5]],
-      ['Errori ↓ ↑',c[2]+' / '+c[6]],['Scarti ↓ ↑',c[3]+' / '+c[7]],['MTU',i.mtu]]);
-    $('linkInfo').textContent='Ora · '+[...i.ips,i.mac,i.gateway?'Gateway '+i.gateway:''].filter(Boolean).join(' · ');
+    metrics('counters',[[tr('Ricevuti'),bytes(c[0])],[tr('Trasmessi'),bytes(c[4])],[tr('Pacchetti ↓ ↑'),c[1]+' / '+c[5]],
+      [tr('Errori ↓ ↑'),c[2]+' / '+c[6]],[tr('Scarti ↓ ↑'),c[3]+' / '+c[7]],['MTU',i.mtu]]);
+    $('linkInfo').textContent=tr('Ora · ')+[...i.ips,i.mac,i.gateway?'Gateway '+i.gateway:''].filter(Boolean).join(' · ');
   }
   if($('trendCard').hidden) return;
   const box=$('sparks');
@@ -176,7 +176,7 @@ function renderSeries(s){
   cards.forEach((i,k)=>{
     const b=box.children[k],pair=i.trend.at(-1);
     b.setAttribute('aria-pressed',String(i.name===focus));
-    b.querySelector('.sub').textContent=i.up?'Attiva':'Inattiva';
+    b.querySelector('.sub').textContent=i.up?tr('Attiva'):tr('Inattiva');
     b.querySelector('.rx').textContent='↓ '+(pair?rate(pair[0]):'—');
     b.querySelector('.tx').textContent='↑ '+(pair?rate(pair[1]):'—');
     chart(b.querySelector('canvas'),i.trend.map((p,n)=>[n,...p]),i.trend.length-31,i.trend.length-1);
@@ -219,32 +219,32 @@ setInterval(()=>{if(page==='traffic' && !document.hidden && state && !graphBusy)
 let bootFilter='';
 window.filterBoot=(id,title)=>{
   bootFilter=id;search='';$('logQuery').value='';$('severity').value='7';
-  $('clearBoot').hidden=!id;$('clearBoot').textContent=title+' · Tutti gli avvii ×';
+  $('clearBoot').hidden=!id;$('clearBoot').textContent=title+tr(' · Tutti gli avvii ×');
   if(page==='journal')resetLog(!id);
   else location.hash='journal';
 };
 $('clearBoot').onclick=()=>window.filterBoot('','');
 let events=[],paused=false, logBusy=false, more=false, logRev=0, cursors=[''],logIndex=0,logSize=8, search='';
-const levels=['Emergenza','Allarme','Critico','Errore','Avviso','Notifica','Info','Debug'];
+const levels=[tr('Emergenza'),tr('Allarme'),tr('Critico'),tr('Errore'),tr('Avviso'),tr('Notifica'),'Info','Debug'];
 function renderLog(){
   $('events').replaceChildren(...events.map(([,ms,l,src,unit,text])=>{
     const item=el('button',undefined,'event');
     const label=el('strong',levels[l], l<4?'bad':l===4?'warn':'');
     const dt=new Date(ms);
     item.append(el('time',stamp(ms/1000)),label,el('span',src),el('span',text));
-    explain(item,'Apri evento');
+    explain(item,tr('Apri evento'));
     item.onclick=()=>{
       $('logHeading').textContent=levels[l]+' · '+src;
-      $('logMeta').textContent=dt.toLocaleString('it-IT')+(unit?' · '+unit:'');
+      $('logMeta').textContent=dt.toLocaleString(gwLocale)+(unit?' · '+unit:'');
       $('logMessage').textContent=text;
       $('detailLog').showModal();
     };
     return item;
   }));
-  if(!events.length) $('events').append(el('p','Nessun evento trovato.'));
+  if(!events.length) $('events').append(el('p',tr('Nessun evento trovato.')));
   $('logLive').hidden=!!bootFilter;
-  $('logLive').textContent=paused?'Torna in diretta':'Pausa';
-  say('logNote','Pagina '+(logIndex+1)+' · '+events.length+' eventi'+(paused?'':' · Live'));
+  $('logLive').textContent=paused?tr('Torna in diretta'):tr('Pausa');
+  say('logNote',tr('Pagina ')+(logIndex+1)+' · '+events.length+tr(' eventi')+(paused?'':' · Live'));
   $('logExport').disabled=!events.length;
   $('newer').disabled=$('firstPage').disabled=logIndex===0;
   $('older').disabled=!more||!events.length;
@@ -261,7 +261,7 @@ async function loadLog(index=logIndex,background=false){
   const rev=logRev;
   if(!background){
     for(const id of ['newer','older','firstPage','logExport']) $(id).disabled=true;
-    say('logNote',search?'Ricerca…':'Lettura…');
+    say('logNote',search?tr('Ricerca…'):tr('Lettura…'));
   }
   try{
     const data=await request('journal',{boot:bootFilter,priority:Number(get('severity')),cursor:cursors[index]||'',
@@ -304,7 +304,7 @@ $('logExport').onclick=()=>{
   const a=el('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
   a.download='PepisGW-'+Date.now()+'-p'+(logIndex+1)+'.log';
-  a.click();notify('export','Esportazione della pagina avviata.','ok');setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  a.click();notify('export',tr('Esportazione della pagina avviata.'),'ok');setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 setInterval(()=>{if(page==='journal' && !document.hidden && state && !paused && !logBusy && !$('detailLog').open) loadLog(0,true);},5000);
 function table(id,headers,rows,idx=0){
@@ -318,7 +318,7 @@ function table(id,headers,rows,idx=0){
   }
   wrap.append(grid);
   const pages=el('div',undefined,'pager');
-  $(id).replaceChildren(rows.length?wrap:el('p','Nessun elemento rilevato.'),pages);
+  $(id).replaceChildren(rows.length?wrap:el('p',tr('Nessun elemento rilevato.')),pages);
   pager(pages,idx,Math.ceil(rows.length/per),i=>table(id,headers,rows,i));
 }
 async function inventory(manual=false){
@@ -328,13 +328,13 @@ async function inventory(manual=false){
   try{
     const inv=await request('inventory',{iface:get(ports?'portIface':'invIface'),network:ports?'':get('cidr')});
     if(ports){
-      say(note,'Socket TCP in ascolto e porte UDP locali · '+inv.ports.length+' voci');
-      table('ports',['Protocollo','Porta','Indirizzo','Processo'],inv.ports);
+      say(note,tr('Socket TCP in ascolto e porte UDP locali · ')+inv.ports.length+tr(' voci'));
+      table('ports',[tr('Protocollo'),tr('Porta'),tr('Indirizzo'),tr('Processo')],inv.ports);
     }else{
-      say(note,'Vicini e assegnazioni DHCP · '+inv.hosts.length+' voci. Un indirizzo memorizzato può essere offline.');
-      table('hosts',['Interfaccia','IP','MAC','Stato','Nome'],inv.hosts);
+      say(note,tr('Vicini e assegnazioni DHCP · ')+inv.hosts.length+tr(' voci. Un indirizzo memorizzato può essere offline.'));
+      table('hosts',[tr('Interfaccia'),'IP','MAC',tr('Stato'),tr('Nome')],inv.hosts);
     }
-    if(manual===true)notify('inventory',ports?'Porte locali aggiornate.':'Elenco dei dispositivi aggiornato.','ok');
+    if(manual===true)notify('inventory',ports?tr('Porte locali aggiornate.'):tr('Elenco dei dispositivi aggiornato.'),'ok');
   }catch(e){say(note,e.message,true);}
   finally{$(btn).disabled=false;}
 }
@@ -345,9 +345,9 @@ $('cidr').onchange=inventory;
 async function interfaces(){
   try{
     const rows=await request('interfaces',{});
-    options('testIface',[['','Automatica'],...rows.filter(i=>i.up && i.ips.some(s=>s.includes('.'))).map(i=>[i.name,i.name])]);
-    options('invIface',[['','Tutte'],...rows.map(i=>[i.name,i.name])]);
-    options('portIface',[['','Tutte'],...rows.map(i=>[i.name,i.name])]);
+    options('testIface',[['',tr('Automatica')],...rows.filter(i=>i.up && i.ips.some(s=>s.includes('.'))).map(i=>[i.name,i.name])]);
+    options('invIface',[['',tr('Tutte')],...rows.map(i=>[i.name,i.name])]);
+    options('portIface',[['',tr('Tutte')],...rows.map(i=>[i.name,i.name])]);
     block();
     if(!$('testCard').hidden) return;
     inventory();
@@ -361,7 +361,7 @@ $('method').onchange=()=>{
   $('targetRow').hidden=op==='speed';
   $('target').required=op!=='speed';
   block();
-  $('testStart').textContent=op==='speed'?'Avvia test di velocità':'Esegui test';
+  $('testStart').textContent=op==='speed'?tr('Avvia test di velocità'):tr('Esegui test');
 };
 $('diagnostic').onsubmit=e=>{
   e.preventDefault();
@@ -381,17 +381,17 @@ function entry(name,caption,buttons){
 }
 let disks=[],engineVersion=0;
 const selectedStore=()=>get('storeSelect');
-const storeName=(s=selectedStore())=>s==='internal'?'Interno':'Rete · '+s.slice(4);
+const storeName=(s=selectedStore())=>s==='internal'?tr('Interno'):tr('Rete · ')+s.slice(4);
 function storeOptions(d){
   const list=d.volumes.filter(v=>v.storeMiB);
-  const items=[['internal','Interno'],...list.map(v=>['net:'+v.name,'Rete · '+v.name+(v.name===d.activeStore?'':' (offline)')])];
-  if(!items.some(([key])=>key===d.storage)) items.push([d.storage,storeName(d.storage)+' (assente)']);
-  items.push(['setup','Configura disco di rete…']);
+  const items=[['internal',tr('Interno')],...list.map(v=>['net:'+v.name,tr('Rete · ')+v.name+(v.name===d.activeStore?'':' (offline)')])];
+  if(!items.some(([key])=>key===d.storage)) items.push([d.storage,storeName(d.storage)+tr(' (assente)')]);
+  items.push(['setup',tr('Configura disco di rete…')]);
   options('storeSelect',items);
   $('storeSelect').value=d.storage;
   $('storeSelect').dataset.selected=d.storage;
   $('additionalDisk').hidden=d.storage!=='internal';
-  say('storeInfo',d.available?'Immagini, sistema e dati · '+bytes(d.free)+' liberi':d.error||'Destinazione non disponibile.',!d.available);
+  say('storeInfo',d.available?tr('Immagini, sistema e dati · ')+bytes(d.free)+tr(' liberi'):serviceText(d.error)||tr('Destinazione non disponibile.'),!d.available);
 }
 $('storeSelect').onchange=()=>{
   if(selectedStore()==='setup'){
@@ -416,28 +416,28 @@ function diskList(items){
   disks=items;
   const before=get('dataDisk');
   const choices=items.filter(d=>d.connected && !d.storeMiB).map(d=>[d.name,d.name+' · '+d.protocol.toUpperCase()]);
-  if(before && !choices.some(([key])=>key===before)) choices.push([before,before+' · non disponibile']);
-  options('dataDisk',[['','Nessuna'],...choices]);
+  if(before && !choices.some(([key])=>key===before)) choices.push([before,before+tr(' · non disponibile')]);
+  options('dataDisk',[['',tr('Nessuna')],...choices]);
   if(before!==get('dataDisk') || !before) chooseDisk();
   $('disks').replaceChildren(...items.map(d=>{
     const connected=d.connected;
     const names={smb:'SMB 3',nfs3:'NFS v3',nfs4:'NFS v4',sshfs:'SSHFS'};
-    const caption=[d.storeMiB?'Sistema Docker · '+bytes(d.storeMiB*1048576):'Cartella dati',names[d.protocol],d.host,d.path,d.writable?'Lettura e scrittura':'Sola lettura'].join(' · ');
-    const buttons=[action(connected?'Scollega':'Collega',()=>perform('docker',{op:connected?'disconnectVolume':'connectVolume',name:d.name}))];
+    const caption=[d.storeMiB?tr('Sistema Docker · ')+bytes(d.storeMiB*1048576):tr('Cartella dati'),names[d.protocol],d.host,d.path,d.writable?tr('Lettura e scrittura'):tr('Sola lettura')].join(' · ');
+    const buttons=[action(connected?tr('Scollega'):tr('Collega'),()=>perform('docker',{op:connected?'disconnectVolume':'connectVolume',name:d.name}))];
     if(d.storeMiB && !connected && activeStore && activeStore!==d.name)
-      explain(buttons[0],buttons[0].dataset.blocked='Scollega prima l’archivio Docker attivo.');
-    if(d.storeMiB && connected && d.active) buttons.push(action('Usa',()=>{
+      explain(buttons[0],buttons[0].dataset.blocked=tr('Scollega prima l’archivio Docker attivo.'));
+    if(d.storeMiB && connected && d.active) buttons.push(action(tr('Usa'),()=>{
       $('storeSelect').value='net:'+d.name;
       $('storeSelect').onchange();
       pane('dockerImages');
     }));
-    if(d.storeMiB && connected && !d.active) buttons.push(action('Riprova',()=>perform('docker',{op:'connectVolume',name:d.name})));
-    if(!connected && !d.initialized) buttons.push(action('Rimuovi',async()=>{
-      if(await askUser('Rimuovere il disco?', 'Verranno eliminati il profilo e le credenziali locali di '+d.name+'. I file sul server rimangono invariati.','Rimuovi',true)) perform('docker',{op:'forgetVolume',name:d.name});
+    if(d.storeMiB && connected && !d.active) buttons.push(action(tr('Riprova'),()=>perform('docker',{op:'connectVolume',name:d.name})));
+    if(!connected && !d.initialized) buttons.push(action(tr('Rimuovi'),async()=>{
+      if(await askUser(tr('Rimuovere il disco?'), tr('Verranno eliminati il profilo e le credenziali locali di ')+d.name+tr('. I file sul server rimangono invariati.'),tr('Rimuovi'),true)) perform('docker',{op:'forgetVolume',name:d.name});
     },true));
-    return entry(d.name+(connected?(d.storeMiB&&!d.active?' · Motore non attivo':' · Collegato'):' · Scollegato'),caption,buttons);
+    return entry(d.name+(connected?(d.storeMiB&&!d.active?tr(' · Motore non attivo'):tr(' · Collegato')):tr(' · Scollegato')),caption,buttons);
   }));
-  if(!items.length) $('disks').append(el('p','Nessun disco configurato.'));
+  if(!items.length) $('disks').append(el('p',tr('Nessun disco configurato.')));
 }
 function clearFingerprint(){
   $('fingerprints').hidden=true;
@@ -462,12 +462,12 @@ function protocol(){
   $('shareAuth').hidden=!smb&&!ssh;
   $('diskUser').required=smb||ssh;
   $('diskPassword').value='';
-  $('diskPassword').placeholder=ssh?'Vuota per usare la chiave':'Password SMB';
-  $('diskPathLabel').textContent=smb?'Nome condivisione':'Percorso remoto';
-  $('diskPath').placeholder=smb?'es. Documenti':'/dati';
-  $('diskHint').textContent=smb?'Richiede SMB 3 con cifratura. Le credenziali saranno salvate sulla chiavetta.':
-    ssh?'Se inserisci una password, sarà salvata sulla chiavetta. Per evitarlo usa la chiave pubblica.':
-    'Solo per reti fidate. Autorizza la chiavetta sul server NFS. UID e GID 65534.';
+  $('diskPassword').placeholder=ssh?tr('Vuota per usare la chiave'):tr('Password SMB');
+  $('diskPathLabel').textContent=smb?tr('Nome condivisione'):tr('Percorso remoto');
+  $('diskPath').placeholder=smb?tr('es. Documenti'):tr('/dati');
+  $('diskHint').textContent=smb?tr('Richiede SMB 3 con cifratura. Le credenziali saranno salvate sulla chiavetta.'):
+    ssh?tr('Se inserisci una password, sarà salvata sulla chiavetta. Per evitarlo usa la chiave pubblica.'):
+    tr('Solo per reti fidate. Autorizza la chiavetta sul server NFS. UID e GID 65534.');
   clearFingerprint();
 }
 $('diskProtocol').onchange=protocol;
@@ -484,29 +484,29 @@ $('checkHost').onclick=async()=>{
   clearFingerprint();
   checkingHost=true;block();
   const info=endpoint();
-  say('diskError','Verifica del server in corso…');
+  say('diskError',tr('Verifica del server in corso…'));
   try{
     let t=await request('docker',{op:'identify',...info});
     const id=t.id;
     while(t.state==='busy'){
       await new Promise(resolve=>setTimeout(resolve,900));
       t=await request('task',{});
-      if(t.id!==id) throw new Error('Verifica interrotta. Riprova.');
+      if(t.id!==id) throw new Error(tr('Verifica interrotta. Riprova.'));
     }
-    if(t.state!=='done') throw new Error(t.progress);
+    if(t.state!=='done') throw new Error(serviceText(t.progress));
     if(!$('diskDialog').open||get('diskProtocol')!=='sshfs'||JSON.stringify(endpoint())!==JSON.stringify(info)) return;
     $('fingerprint').textContent=t.result.text;
     $('diskKey').textContent=t.result.public;
     $('fingerprints').hidden=false;
     $('saveDisk').disabled=false;
-    say('diskError','');notify('host','Impronta ricevuta. Confrontala con quella del server.','ok');
+    say('diskError','');notify('host',tr('Impronta ricevuta. Confrontala con quella del server.'),'ok');
   }catch(e){say('diskError',e.message,true);}
   finally{checkingHost=false;block();}
 };
 $('diskForm').onsubmit=async e=>{
   e.preventDefault();
   const storeMiB=Number(get('storeSize'));
-  if(storeMiB && !await askUser('Creare un disco Docker da '+bytes(storeMiB*1048576)+'?', 'Usa una condivisione privata e fidata. Non aprire il file su altri sistemi.','Crea disco')) return;
+  if(storeMiB && !await askUser(tr('Creare un disco Docker da ')+bytes(storeMiB*1048576)+'?', tr('Usa una condivisione privata e fidata. Non aprire il file su altri sistemi.'),tr('Crea disco'))) return;
   const data={storeMiB,op:'addVolume',...endpoint(),name:get('diskName'),path:get('diskPath'),protocol:get('diskProtocol'),
       username:get('diskUser'),password:get('diskPassword'),fingerprint:$('fingerprint').textContent,writable:!!storeMiB||$('writable').checked};
   $('diskDialog').close();
@@ -515,7 +515,7 @@ $('diskForm').onsubmit=async e=>{
 let engineReady=false, executing=false, planned, ramFree=0;
 function limits(){
   const m=Number(get('memory'));
-  say('newLimits',ramFree+' MiB di RAM disponibili ora. Limiti per questo container · '+m+' MiB di RAM + '+m+' MiB di swap.',ramFree<m+32);
+  say('newLimits',ramFree+tr(' MiB di RAM disponibili ora. Limiti per questo container · ')+m+tr(' MiB di RAM + ')+m+tr(' MiB di swap.'),ramFree<m+32);
 }
 $('memory').onchange=limits;
 let checkingHost=false,engineLoading=false,storeFree=0,activeStore='';
@@ -533,7 +533,7 @@ window.syncTools=locked=>{
   $('resolver').disabled=$('rr').disabled=busy||!dns;
   $('volume').disabled=busy||!speed;
   $('testStart').disabled=busy||(speed?!uplink:!get('target').trim());
-  explain($('testStart'),speed&&!uplink?'Collega prima una linea Internet.':'');
+  explain($('testStart'),speed&&!uplink?tr('Collega prima una linea Internet.'):'');
   $('speedLock').hidden=!!uplink;
   const hold=busy||engineLoading;
   if(!state.wifiIP){$('hostPort').value='';$('guestPort').value='';}
@@ -555,15 +555,15 @@ window.syncTools=locked=>{
   $('diskDestination').disabled=fields||!disk;
   $('diskRW').disabled=fields||!disk?.writable;
   const host=get('hostPort'),guest=get('guestPort'),name=get('containerName').trim();
-  const issue=!engineReady?'Destinazione non pronta.':!image?'Scarica prima un’immagine in questa destinazione.':
-    (selectedStore()!=='internal'&&storeFree<128*1048576)?'Servono almeno 128 MiB liberi sul disco di rete.':
-    volume&&!disk?'Ricollega il disco scelto o rimuovilo dalla selezione.':
-    volume&&!get('diskDestination').startsWith('/')?'Usa un percorso assoluto nel container.':
-    !!host!==!!guest?'Compila entrambe le porte o lasciale vuote.':
-    Number(host)===1053?'La porta 1053 è riservata al servizio DNS.':
-    name&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/.test(name)?'Controlla il nome del container.':'';
+  const issue=!engineReady?tr('Destinazione non pronta.'):!image?tr('Scarica prima un’immagine in questa destinazione.'):
+    (selectedStore()!=='internal'&&storeFree<128*1048576)?tr('Servono almeno 128 MiB liberi sul disco di rete.'):
+    volume&&!disk?tr('Ricollega il disco scelto o rimuovilo dalla selezione.'):
+    volume&&!get('diskDestination').startsWith('/')?tr('Usa un percorso assoluto nel container.'):
+    !!host!==!!guest?tr('Compila entrambe le porte o lasciale vuote.'):
+    Number(host)===1053?tr('La porta 1053 è riservata al servizio DNS.'):
+    name&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/.test(name)?tr('Controlla il nome del container.'):'';
   $('createLock').hidden=!issue&&!!state.wifiIP;
-  $('createLock').textContent=issue||(!state.wifiIP?'La pubblicazione delle porte richiede un indirizzo Wi-Fi.':'');
+  $('createLock').textContent=issue||(!state.wifiIP?tr('La pubblicazione delle porte richiede un indirizzo Wi-Fi.'):'');
   $('createForm').querySelector('button').disabled=fields||!!issue||!name||!$('hostPort').validity.valid||!$('guestPort').validity.valid;
   const ssh=get('diskProtocol')==='sshfs';
   $('checkHost').disabled=busy||!ssh||!get('diskHost').trim()||!$('sshPort').validity.valid;
@@ -579,47 +579,47 @@ for(const id of ['diagnostic','createForm','diskForm','pullForm'])$(id).addEvent
 async function engine(manual=false){
   const version=++engineVersion,storage=selectedStore();
   engineLoading=true;block();
-  say('engine','Lettura del motore Docker…');
+  say('engine',tr('Lettura del motore Docker…'));
   try{
     const d=await request('containers',{storage});
     if(version!==engineVersion) return;
-    if(manual&&d.available)notify('engine-refresh','Stato di Docker aggiornato.','ok');
+    if(manual&&d.available)notify('engine-refresh',tr('Stato di Docker aggiornato.'),'ok');
     activeStore=d.activeStore;storeFree=d.free;
     if(!d.available||planned?.storage!==d.storage||planned?.required>d.free){planned=null;$('sizeCheck').hidden=true;}
     storeOptions(d);
     engineReady=d.available;
     ramFree=d.ram;limits();diskList(d.volumes.map(v=>({...v,active:v.name===d.activeStore})));
     const activeCount=d.containers.filter(c=>c.State==='running').length;
-    say('engine',(d.available?'In esecuzione '+activeCount+' su '+d.containers.length:d.error||'Docker non disponibile')+' · RAM disponibile '+d.ram+' MiB · Swap libera '+d.swap+' MiB · Disco libero '+bytes(d.free),!d.available);
+    say('engine',(d.available?tr('In esecuzione ')+activeCount+tr(' su ')+d.containers.length:serviceText(d.error)||tr('Docker non disponibile'))+tr(' · RAM disponibile ')+d.ram+tr(' MiB · Swap libera ')+d.swap+tr(' MiB · Disco libero ')+bytes(d.free),!d.available);
     $('running').replaceChildren(...d.containers.map(c=>{
       const active=c.State==='running';
       const act=(op,label,ask=false)=>action(label,async()=>{
-        if(!ask || await askUser('Rimuovere il container?',c.Names+' e i dati del suo filesystem saranno eliminati.','Rimuovi',true)) perform('docker',{op,id:c.ID,storage});
+        if(!ask || await askUser(tr('Rimuovere il container?'),c.Names+tr(' e i dati del suo filesystem saranno eliminati.'),tr('Rimuovi'),true)) perform('docker',{op,id:c.ID,storage});
       },ask);
-      const primary=active?act('stop','Ferma'):act('start','Avvia');
-      const secondary=active?act('restart','Riavvia'):act('rm','Rimuovi',true);
+      const primary=active?act('stop',tr('Ferma')):act('start',tr('Avvia'));
+      const secondary=active?act('restart',tr('Riavvia')):act('rm',tr('Rimuovi'),true);
       const volumeMissing=c.volume&&!disks.some(d=>d.name===c.volume&&d.connected);
-      const reason=volumeMissing?'Ricollega il disco associato.':
-        storage!=='internal'&&d.free<128*1048576?'Spazio insufficiente per avviare il container.':'';
+      const reason=volumeMissing?tr('Ricollega il disco associato.'):
+        storage!=='internal'&&d.free<128*1048576?tr('Spazio insufficiente per avviare il container.'):'';
       const start=active?secondary:primary;
       if(reason)explain(start,start.dataset.blocked=reason);
-      if(!active&&!['created','exited','dead'].includes(c.State))explain(secondary,secondary.dataset.blocked='Arresta prima il container.');
-      return entry(c.Names+' · '+c.Image,[storeName(storage),c.Status,c.limit+' MiB RAM',c.swap+' MiB swap',c.volume?'Disco '+c.volume:'',c.Ports].filter(Boolean).join(' · '),
+      if(!active&&!['created','exited','dead'].includes(c.State))explain(secondary,secondary.dataset.blocked=tr('Arresta prima il container.'));
+      return entry(c.Names+' · '+c.Image,[storeName(storage),c.Status,c.limit+' MiB RAM',c.swap+' MiB swap',c.volume?tr('Disco ')+c.volume:'',c.Ports].filter(Boolean).join(' · '),
         [primary,secondary,act('logs','Log')]);
     }));
-    if(!d.containers.length && engineReady) $('running').append(el('p','Puoi eseguire più container. Scarica un’immagine e usa «Crea» per ogni istanza.'));
+    if(!d.containers.length && engineReady) $('running').append(el('p',tr('Puoi eseguire più container. Scarica un’immagine e usa «Crea» per ogni istanza.')));
     const rows=[];
     $('images').replaceChildren(...d.images.map(i=>{
       const name=i.Repository+':'+i.Tag;
       if(!name.includes('<none>')) rows.push([name,name]);
-      const remove=action('Rimuovi',async()=>{
-        if(await askUser('Rimuovere l’immagine?',name+' verrà eliminata da '+storeName(storage)+'.','Rimuovi',true)) perform('docker',{op:'rmi',id:i.ID,storage});
+      const remove=action(tr('Rimuovi'),async()=>{
+        if(await askUser(tr('Rimuovere l’immagine?'),name+tr(' verrà eliminata da ')+storeName(storage)+'.',tr('Rimuovi'),true)) perform('docker',{op:'rmi',id:i.ID,storage});
       },true);
-      if(d.containers.some(c=>c.Image===name||c.Image===i.ID))explain(remove,remove.dataset.blocked='Immagine associata a un container.');
+      if(d.containers.some(c=>c.Image===name||c.Image===i.ID))explain(remove,remove.dataset.blocked=tr('Immagine associata a un container.'));
       return entry(name,i.Size+' · '+i.ID,[remove]);
     }));
-    options('localImages',rows.length?rows:[['','Scarica prima un’immagine']]);
-    if(!d.images.length) $('images').append(el('p',d.available?'Nessuna immagine in '+storeName(storage)+'.':'Destinazione non disponibile.'));
+    options('localImages',rows.length?rows:[['',tr('Scarica prima un’immagine')]]);
+    if(!d.images.length) $('images').append(el('p',d.available?tr('Nessuna immagine in ')+storeName(storage)+'.':tr('Destinazione non disponibile.')));
   }catch(e){if(version===engineVersion){engineReady=false;say('engine',e.message,true);say('storeInfo',e.message,true);}}
   finally{if(version===engineVersion){engineLoading=false;block();}}
 }
@@ -632,29 +632,29 @@ $('pullForm').onsubmit=async e=>{
   $('sizeCheck').hidden=false;
   $('downloadImage').hidden=true;
   metrics('spaceNumbers',[]);
-  notify('task','Verifica spazio e immagine ARM64…','progress');
-  say('spaceInfo','Lettura del manifesto ARM64 su Docker Hub…');
+  notify('task',tr('Verifica spazio e immagine ARM64…'),'progress');
+  say('spaceInfo',tr('Lettura del manifesto ARM64 su Docker Hub…'));
   try{
     let task=await request('docker',{op:'check',image:get('pullName'),storage:selectedStore()});
     const id=task.id;
     while(task.state==='busy'){
       await new Promise(resolve=>setTimeout(resolve,900));
       task=await request('task',{});
-      if(task.id!==id) throw new Error('Verifica interrotta. Riprova.');
+      if(task.id!==id) throw new Error(tr('Verifica interrotta. Riprova.'));
     }
-    if(task.state!=='done') throw new Error(task.progress);
+    if(task.state!=='done') throw new Error(serviceText(task.progress));
     const r=task.result;
-    metrics('spaceNumbers',[['Download massimo',bytes(r.download)],['Spazio richiesto',bytes(r.required)],['Disco libero',bytes(r.free)]]);
-    say('spaceInfo',r.text+' · '+(r.fits?'Spazio sufficiente secondo la stima.':'Download bloccato. Mancano '+bytes(r.required-r.free)+'.')+' Include estrazione e '+bytes(r.reserve)+' di riserva su '+storeName(r.storage)+'.',!r.fits);
+    metrics('spaceNumbers',[[tr('Download massimo'),bytes(r.download)],[tr('Spazio richiesto'),bytes(r.required)],[tr('Disco libero'),bytes(r.free)]]);
+    say('spaceInfo',r.text+' · '+(r.fits?tr('Spazio sufficiente secondo la stima.'):tr('Download bloccato. Mancano ')+bytes(r.required-r.free)+'.')+tr(' Include estrazione e ')+bytes(r.reserve)+tr(' di riserva su ')+storeName(r.storage)+'.',!r.fits);
     planned=r;
-    if(r.fits)notify('task','Verifica completata. Lo spazio stimato è sufficiente.','ok');
+    if(r.fits)notify('task',tr('Verifica completata. Lo spazio stimato è sufficiente.'),'ok');
     else dismiss('task');
     $('downloadImage').hidden=!r.fits;
   }catch(err){dismiss('task');say('spaceInfo',err.message,true);}
   finally{executing=false;block();}
 };
 $('downloadImage').onclick=async()=>{
-  if(planned?.fits && planned.storage===selectedStore() && await askUser('Scaricare l’immagine?',planned.text+' su '+storeName()+'.','Scarica')) {
+  if(planned?.fits && planned.storage===selectedStore() && await askUser(tr('Scaricare l’immagine?'),planned.text+tr(' su ')+storeName()+'.',tr('Scarica'))) {
     perform('docker',{op:'pull',storage:planned.storage,image:planned.text,digest:planned.digest});
     $('sizeCheck').hidden=true;
   }
@@ -662,10 +662,10 @@ $('downloadImage').onclick=async()=>{
 $('createForm').onsubmit=async e=>{
   e.preventDefault();
   const host=Number(get('hostPort')),port=Number(get('guestPort'));
-  if(Boolean(host)!==Boolean(port)){say('newLimits','Compila entrambe le porte o lasciale entrambe vuote.',true);return;}
+  if(Boolean(host)!==Boolean(port)){say('newLimits',tr('Compila entrambe le porte o lasciale entrambe vuote.'),true);return;}
   const address=state.wifiIP,volume=selectedStore()==='internal'?get('dataDisk'):'',destination=get('diskDestination'),rw=$('diskRW').checked;
-  if(volume && !disks.some(d=>d.name===volume && d.connected)){say('newLimits','Ricollega il disco scelto prima di creare il container.',true);return;}
-  if(!await askUser('Creare e avviare il container?',get('localImages')+' su '+storeName()+' con un massimo di '+get('memory')+' MiB di RAM?'+(volume?'\nDisco '+volume+' in '+destination+(rw?' · lettura e scrittura':' · sola lettura'):'')+(host?'\nPorta accessibile in rete su '+address+':'+host+'. Il login di PepisGW non protegge il servizio pubblicato.':''),'Crea e avvia')) return;
+  if(volume && !disks.some(d=>d.name===volume && d.connected)){say('newLimits',tr('Ricollega il disco scelto prima di creare il container.'),true);return;}
+  if(!await askUser(tr('Creare e avviare il container?'),get('localImages')+tr(' su ')+storeName()+tr(' con un massimo di ')+get('memory')+tr(' MiB di RAM?')+(volume?tr('\nDisco ')+volume+' in '+destination+(rw?tr(' · lettura e scrittura'):tr(' · sola lettura')):'')+(host?tr('\nPorta accessibile in rete su ')+address+':'+host+tr('. Il login di PepisGW non protegge il servizio pubblicato.'):''),tr('Crea e avvia'))) return;
   perform('docker',{op:'create',storage:selectedStore(),image:get('localImages'),name:get('containerName'),host,port,address,volume,destination,rw,memory:Number(get('memory'))});
 };
 async function perform(kind,args,resume){
@@ -673,27 +673,27 @@ async function perform(kind,args,resume){
   executing=true;block();
   const docker=kind==='docker',id=docker?'dockerOutput':'result';
   if(!docker) metrics('speedNumbers',[]);
-  say(id,'Operazione in corso…');
-  notify('task',docker?'Operazione Docker in corso…':'Diagnostica in corso…','progress');
+  say(id,tr('Operazione in corso…'));
+  notify('task',docker?tr('Operazione Docker in corso…'):tr('Diagnostica in corso…'),'progress');
   if(docker){++engineVersion;engineLoading=false;pane('dockerState');}
   try{
     let job=resume || await request(kind,args);
     const ref=job.id;
     sessionStorage.setItem('gwTask',ref);
     while(job.state==='busy'){
-      say(id,job.progress);
-      notify('task',job.progress,'progress');
+      say(id,serviceText(job.progress));
+      notify('task',serviceText(job.progress),'progress');
       await new Promise(resolve=>setTimeout(resolve,1300));
       job=await request('task',{});
-      if(job.id!==ref) throw new Error('Nuova operazione in corso. Controlla lo stato.');
+      if(job.id!==ref) throw new Error(tr('Nuova operazione in corso. Controlla lo stato.'));
     }
     sessionStorage.removeItem('gwTask');
-    if(job.state!=='done') throw new Error(job.progress);
+    if(job.state!=='done') throw new Error(serviceText(job.progress));
     const r=job.result;
-    if(r.down!==undefined) metrics('speedNumbers',[['Download',r.down+' Mbit/s'],['Upload',r.up+' Mbit/s'],['Latenza HTTP',r.latency+' ms']]);
-    say(id,r.text);
+    if(r.down!==undefined) metrics('speedNumbers',[['Download',r.down+' Mbit/s'],['Upload',r.up+' Mbit/s'],[tr('Latenza HTTP'),r.latency+' ms']]);
+    say(id,(docker&&args?.op&&args.op!=='logs')||r.down!==undefined?serviceText(r.text):r.text);
     if(state)state.taskBusy=false;
-    notify('task',docker?({pull:'Immagine scaricata.',create:'Container creato e avviato.',start:'Container avviato.',restart:'Container riavviato.',stop:'Container fermato.',rm:'Container rimosso.',rmi:'Immagine rimossa.',logs:'Registro del container aggiornato.',addVolume:'Disco configurato.',connectVolume:'Disco collegato.',disconnectVolume:'Disco scollegato.',forgetVolume:'Profilo disco rimosso.'})[args?.op]||'Docker · operazione completata.':'Test completato. Risultati in Diagnostica.','ok');
+    notify('task',docker?({pull:tr('Immagine scaricata.'),create:tr('Container creato e avviato.'),start:tr('Container avviato.'),restart:tr('Container riavviato.'),stop:tr('Container fermato.'),rm:tr('Container rimosso.'),rmi:tr('Immagine rimossa.'),logs:tr('Registro del container aggiornato.'),addVolume:tr('Disco configurato.'),connectVolume:tr('Disco collegato.'),disconnectVolume:tr('Disco scollegato.'),forgetVolume:tr('Profilo disco rimosso.')})[args?.op]||tr('Docker · operazione completata.'):tr('Test completato. Risultati in Diagnostica.'),'ok');
     if(docker)read();
   }catch(e){dismiss('task');say(id,e.message,true);}
   finally{if(docker) await engine();executing=false;block();if(state?.taskBusy)read();}

@@ -2,6 +2,12 @@
 
 [Pagina del progetto](https://spacecdr.github.io/PepisGW/) · [Installazione](README.md) · [FAQ](FAQ.md)
 
+## Lingua
+
+Premi il globo nella barra superiore, nella schermata di accesso o in **Recupero USB**. Scegli **Italiano**, **English** o **Rileva automaticamente**. Il pannello segue l’ordine delle lingue del browser, incluse le varianti regionali, e usa l’inglese se nessuna è supportata. Nella modalità automatica ricarica la pagina dopo aver modificato le lingue del browser.
+
+Cambiare lingua ricarica la pagina. Salva prima le modifiche importanti. Il browser memorizza la scelta per ogni indirizzo del pannello. Via USB, Wi-Fi e Tailscale puoi quindi scegliere lingue diverse. La preferenza non viene esportata nel backup. I nomi delle reti, i valori dei record e il contenuto originale dei registri rimangono invariati.
+
 ## Panoramica
 
 Il selettore **Client / Hotspot** mostra la modalità effettiva. Conferma il cambio per attivare l’altro profilo. La sezione indica da dove arriva il DHCP Wi-Fi e apre i lease nella scheda dedicata. L’indicazione del server DHCP in modalità hotspot verifica la presenza del processo dnsmasq della rete. Il DHCP USB rimane indipendente.

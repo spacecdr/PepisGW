@@ -30,11 +30,20 @@ device.snapshot=lambda:{'version':device.VERSION}
 server.listen('tailscale0',443)
 PY
 server=$!
-sleep 2
+# Startup time varies under load on the UZ801. Wait for the isolated listener.
+for attempt in $(seq 1 50); do
+    kill -0 "$server"
+    if ss -H -ltn 'sport = :443' | grep -q .; then break; fi
+    sleep .3
+done
 url=https://100.88.10.1
 req() {
     nsenter -t "$client" -n curl --noproxy '*' -ksS --max-time 6 -H "Origin: $url" -H "X-Pepis: 1" -H "Content-Type: application/json" -b "$temp/cookie" -c "$temp/cookie" -o "$temp/reply" -w '%{http_code}' "$@"
 }
+test "$(req "$url/en.js")" = 200
+grep -q 'gwEnglish' "$temp/reply"
+test "$(req "$url/i18n.js")" = 200
+grep -q 'gwLanguage' "$temp/reply"
 test "$(req "$url/api/status")" = 401
 test "$(req "$url/recupero")" = 404
 test "$(req --data-binary @"$temp/body" "$url/api/login")" = 200

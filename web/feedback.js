@@ -23,6 +23,7 @@ function notify(key,text,kind='info',sticky=['error','warning','progress'].inclu
   node.innerHTML=symbol(({ok:'check',error:'circle-alert',warning:'triangle-alert',progress:'loader-circle'})[kind]||'info')+
     '<div class="bubbleText"></div><button type="button" aria-label="Chiudi notifica">'+symbol('x')+'</button>';
   node.querySelector('.bubbleText').textContent=text;
+  node.querySelector('button').setAttribute('aria-label',tr('Chiudi notifica'));
   node.querySelector('button').onclick=()=>dismiss(key,sticky);
   const stack=noticeStack();
   stack.prepend(node);
@@ -49,7 +50,7 @@ function noticeStack(){
   return stack;
 }
 document.addEventListener('close',noticeStack,true);
-function askUser(title,detail,action='Conferma',danger=false){
+function askUser(title,detail,action=tr('Conferma'),danger=false){
   const box=document.createElement('dialog');
   box.className='decision'+(danger?' destructive':'');
   box.setAttribute('aria-labelledby','decisionTitle');
@@ -58,6 +59,7 @@ function askUser(title,detail,action='Conferma',danger=false){
   box.querySelector('h3').textContent=title;
   box.querySelector('p').textContent=detail;
   const [cancel,ok]=box.querySelectorAll('button');
+  cancel.textContent=tr('Annulla');
   ok.textContent=action;
   document.body.append(box);
   return new Promise(resolve=>{
@@ -73,7 +75,7 @@ document.addEventListener('invalid',e=>{
   if(invalidField)return;
   invalidField=e.target;
   const v=invalidField.validity;
-  notify('validation',v.valueMissing?'Compila il campo richiesto.':v.rangeOverflow||v.rangeUnderflow?'Usa un valore fra '+invalidField.min+' e '+invalidField.max+'.':'Controlla il formato del valore indicato.','error');
+  notify('validation',v.valueMissing?tr('Compila il campo richiesto.'):v.rangeOverflow||v.rangeUnderflow?tr('Usa un valore fra ')+invalidField.min+tr(' e ')+invalidField.max+'.':tr('Controlla il formato del valore indicato.'),'error');
   invalidField.focus();
   queueMicrotask(()=>invalidField=null);
 },true);

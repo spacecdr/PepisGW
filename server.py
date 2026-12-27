@@ -26,7 +26,9 @@ import storage
 import volumes
 
 WEB = Path(__file__).parent / 'web'
-FILES = {'/choices.js':('choices.js','application/javascript'),'/system.js':('system.js','application/javascript'),'/favicon.svg':('favicon.svg','image/svg+xml'), '/':('index.html','text/html; charset=utf-8'), '/app.js':('app.js','application/javascript'),
+FILES = {'/en.js':('en.js','application/javascript; charset=utf-8'),
+         '/i18n.js':('i18n.js','application/javascript; charset=utf-8'),
+         '/choices.js':('choices.js','application/javascript'),'/system.js':('system.js','application/javascript'),'/favicon.svg':('favicon.svg','image/svg+xml'), '/':('index.html','text/html; charset=utf-8'), '/app.js':('app.js','application/javascript'),
          '/support.js':('support.js','application/javascript'), '/wan.js':('wan.js','application/javascript'), '/feedback.js':('feedback.js','application/javascript'), '/dns.js':('dns.js','application/javascript'), '/tools.js':('tools.js','application/javascript'), '/tools.css':('tools.css','text/css'),
          '/style.css':('style.css','text/css'), '/dm.woff2':('dm.woff2','font/woff2'),
          '/icons.svg':('icons.svg','image/svg+xml')}

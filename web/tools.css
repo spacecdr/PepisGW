@@ -670,3 +670,21 @@ input[type=checkbox]:checked{background:var(--green)}
  #updates{padding:16px}
  #updates footer button{font-size:13px;padding:10px 8px}
 }
+
+/* Language picker shared by login, main panel and USB recovery */
+button.langTrigger{min-height:34px;border:1px solid #304652;border-radius:10px;gap:6px;padding:6px 9px;margin:0;color:#a6e9dc;background:#14252d;font-size:12px;letter-spacing:.04em}
+button.langTrigger:hover{background:#19353b;border-color:#50958b}
+.langTrigger svg{width:16px;height:16px}
+.login .langTrigger{margin-left:auto}
+.recoveryLinks{display:flex;align-items:center;justify-content:space-between}
+#languageDialog{width:min(360px,92vw);padding:21px}
+#languageDialog button{margin:0}
+.langOptions{display:grid;gap:8px;margin:20px 0 12px}
+.langOptions button{padding:13px 15px;justify-content:space-between;min-height:47px;text-align:left;background:#182432;border:1px solid #30404e}
+.langOptions button:hover{border-color:#51817e}
+.langOptions button[aria-pressed=true]{color:var(--green);background:#143332;border-color:#357b6c}
+.langOptions button[aria-pressed=false] svg{visibility:hidden}
+.langOptions small{display:block;color:#b1c2cd;font-size:12px;margin-top:3px;font-weight:400}
+#languageDialog>button{width:100%;border:1px solid #394957;background:transparent}
+@media(max-width:540px){#localtime{display:none}.actions{gap:1px}.actions button.langTrigger{gap:4px;padding:5px 7px}.topmeta{gap:6px}}
+@media(max-width:370px){header .langTrigger svg{display:none}.login .brand{font-size:20px}.login .langTrigger{padding:5px}}

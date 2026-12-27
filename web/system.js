@@ -13,15 +13,15 @@ window.syncSystem=locked=>{
   const busy=locked||submitting;
   $('openPassword').disabled=$('openArchive').disabled=busy;
   const password=$('newPass').value;
-  const warning=password.length<12?'Usa almeno 12 caratteri.':password===$('currentPass').value?'Scegli una password diversa.':
-    password!==$('repeatPass').value?'Le password non coincidono.':'';
+  const warning=password.length<12?tr('Usa almeno 12 caratteri.'):password===$('currentPass').value?tr('Scegli una password diversa.'):
+    password!==$('repeatPass').value?tr('Le password non coincidono.'):'';
   $('passHelp').textContent=warning;
   $('savePassword').disabled=busy||!$('currentPass').value||!!warning;
   const secret=$('archivePass').value;
-  const reason=dirtyNetwork()||forms.some(f=>f.dataset.dirty)?'Salva o annulla le modifiche in sospeso.':
-    importing&&networkBlock('restore')||(!importing&&secret.length>=12&&secret!==$('archiveRepeat').value?'Le passphrase non coincidono.':
-    secret.length<12?'Usa almeno 12 caratteri.':importing&&!$('archiveFile').files.length?'Scegli un archivio PepisGW.':'');
-  $('archiveHelp').textContent=reason||(!importing?'Conserva la passphrase. Senza di essa il backup non è recuperabile.':'Prima del ripristino vedrai un riepilogo.');
+  const reason=dirtyNetwork()||forms.some(f=>f.dataset.dirty)?tr('Salva o annulla le modifiche in sospeso.'):
+    importing&&networkBlock('restore')||(!importing&&secret.length>=12&&secret!==$('archiveRepeat').value?tr('Le passphrase non coincidono.'):
+    secret.length<12?tr('Usa almeno 12 caratteri.'):importing&&!$('archiveFile').files.length?tr('Scegli un archivio PepisGW.'):'');
+  $('archiveHelp').textContent=reason||(!importing?tr('Conserva la passphrase. Senza di essa il backup non è recuperabile.'):tr('Prima del ripristino vedrai un riepilogo.'));
   $('archiveAction').disabled=busy||!!reason;
 };
 for(const id of ['changePassword','archiveForm'])$(id).oninput=()=>window.syncSystem(working||sending||disconnected);
@@ -32,11 +32,11 @@ $('changePassword').onsubmit=async e=>{
   e.preventDefault();
   if($('savePassword').disabled)return;
   lock(true);dismiss('password-error');
-  notify('account','Verifica della password…','progress');
+  notify('account',tr('Verifica della password…'),'progress');
   try{
     await request('password',{current:$('currentPass').value,new:$('newPass').value});
     $('credentials').close();
-    notify('account','Password admin aggiornata. Altre sessioni chiuse.','ok');
+    notify('account',tr('Password admin aggiornata. Altre sessioni chiuse.'),'ok');
   }catch(error){dismiss('account');notify('password-error',error.message,'error');}
   finally{lock(false);}
 };
@@ -46,7 +46,7 @@ function tab(restore){
   $('importFields').hidden=!restore;
   $('repeatLabel').hidden=restore;
   $('fileName').textContent='';
-  $('archiveAction').textContent=restore?'Verifica backup':'Scarica backup';
+  $('archiveAction').textContent=restore?tr('Verifica backup'):tr('Scarica backup');
   $('exportTab').setAttribute('aria-pressed',String(!restore));
   $('importTab').setAttribute('aria-pressed',String(restore));
   dismiss('archive-error');syncControls();
@@ -68,7 +68,7 @@ $('archiveForm').onsubmit=async e=>{
   const data={password:$('archivePass').value,includeUSB:$('includeUSB').checked};
   const file=$('archiveFile').files[0];
   lock(true);dismiss('archive-error');
-  notify('archive-action',importing?'Verifica dell’archivio…':'Creazione del backup cifrato…','progress');
+  notify('archive-action',importing?tr('Verifica dell’archivio…'):tr('Creazione del backup cifrato…'),'progress');
   try{
     if(!importing){
       const backup=await request('backup',data);
@@ -77,27 +77,27 @@ $('archiveForm').onsubmit=async e=>{
       link.download='PepisGW-'+state.hostname+'-'+new Date().toISOString().slice(0,10)+'.pepisgw';
       link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
       $('archive').close();
-      notify('archive-action','Backup cifrato creato. Download avviato.','ok');
+      notify('archive-action',tr('Backup cifrato creato. Download avviato.'),'ok');
       return;
     }
-    if(!file?.size||file.size>480000)throw Error('Dimensione dell’archivio non valida.');
+    if(!file?.size||file.size>480000)throw Error(tr('Dimensione dell’archivio non valida.'));
     data.archive=(await file.text()).trim();
     const p=data.preview=await request('preview',data);
     dismiss('archive-action');
-    const info=[p.host+' · v'+p.version+' · '+new Date(p.created*1000).toLocaleString('it-IT'),
-      (p.ap?'Hotspot':'Client')+' · '+p.network+' · '+p.profiles+' profili Wi-Fi',
-      p.zones+' zone · '+p.records+' record · '+p.leases+' prenotazioni',
-      'USB · gateway '+(p.usb?'attivo':'spento')+' · DNS '+(p.usbDNS?'distribuiti':'disattivati'),
-      p.bindAccess?'Accesso BIND dal client autorizzato.':'Accesso BIND dal client disattivato.'].join('\n');
+    const info=[p.host+' · v'+p.version+' · '+new Date(p.created*1000).toLocaleString(gwLocale),
+      (p.ap?'Hotspot':'Client')+' · '+p.network+' · '+p.profiles+tr(' profili Wi-Fi'),
+      p.zones+tr(' zone · ')+p.records+tr(' record · ')+p.leases+tr(' prenotazioni'),
+      tr('USB · gateway ')+(p.usb?tr('attivo'):tr('spento'))+' · DNS '+(p.usbDNS?tr('distribuiti'):tr('disattivati')),
+      p.bindAccess?tr('Accesso BIND dal client autorizzato.'):tr('Accesso BIND dal client disattivato.')].join('\n');
     if(!p.changes.length){
-      notify('archive-action','Archivio verificato. La configurazione è già aggiornata.','ok');
+      notify('archive-action',tr('Archivio verificato. La configurazione è già aggiornata.'),'ok');
       return;
     }
-    if(!await askUser('Ripristinare la configurazione?',info+'\n\nModifiche · '+p.changes.join(', ')+
-      '\n\nLa connessione può interrompersi. Mantieni alimentata la chiavetta. In caso di difficoltà usa la porta USB.','Ripristina',true))return;
-    if(working||disconnected||networkBlock('restore'))throw Error('Stato cambiato. Controlla la rete e riprova.');
+    if(!await askUser(tr('Ripristinare la configurazione?'),info+tr('\n\nModifiche · ')+p.changes.map(tr).join(', ')+
+      tr('\n\nLa connessione può interrompersi. Mantieni alimentata la chiavetta. In caso di difficoltà usa la porta USB.'),tr('Ripristina'),true))return;
+    if(working||disconnected||networkBlock('restore'))throw Error(tr('Stato cambiato. Controlla la rete e riprova.'));
     $('archive').close();
-    await apply({kind:'restore',data,notice:'Ripristino in corso. Mantieni la chiavetta alimentata. Accesso USB su 192.168.5.1.'});
+    await apply({kind:'restore',data,notice:tr('Ripristino in corso. Mantieni la chiavetta alimentata. Accesso USB su 192.168.5.1.')});
   }catch(error){dismiss('archive-action');notify('archive-error',error.message,'error');}
   finally{lock(false);}
 };
@@ -115,33 +115,33 @@ window.syncOTA=()=>{
   $('installOTA').hidden=!u.available;
   $('installOTA').disabled=locked||u.phase!=='ready'||dirty()||!!networkBlock('restore');
   $('openOTA').disabled=!state?.ota;
-  $('otaMessage').textContent=u.busy?u.detail:dirty()?'Salva o annulla le modifiche prima di installare.':
-    (u.available&&networkBlock('restore'))||u.detail||'Verifica la disponibilità di una nuova versione.';
+  $('otaMessage').textContent=u.busy?serviceText(u.detail):dirty()?tr('Salva o annulla le modifiche prima di installare.'):
+    (u.available&&networkBlock('restore'))||serviceText(u.detail)||tr('Verifica la disponibilità di una nuova versione.');
 };
 window.drawOTA=s=>{
   const u=s.ota;
   if(!u)return;
   $('otaCurrent').textContent='v'+s.version;
   $('otaLatest').textContent=u.latest?'v'+u.latest:'—';
-  $('otaWhen').textContent=u.checked?'Ultimo controllo riuscito · '+new Date(u.checked*1000).toLocaleString('it-IT'):'Nessun controllo completato';
+  $('otaWhen').textContent=u.checked?tr('Ultimo controllo riuscito · ')+new Date(u.checked*1000).toLocaleString(gwLocale):tr('Nessun controllo completato');
   $('otaDot').hidden=!u.available;
   if(u.busy){
-    notify('ota',u.detail,'progress');last=u.updated;
+    notify('ota',serviceText(u.detail),'progress');last=u.updated;
   }else if(u.phase==='error'){
     sessionStorage.removeItem('pepis-update');last=0;
-    notify('ota',u.detail,'error');
+    notify('ota',serviceText(u.detail),'error');
   }else if(u.available){
     last=0;
-    notify('ota','È disponibile PepisGW '+u.latest+'. Apri Sistema → Aggiornamenti.','info',true);
+    notify('ota',tr('È disponibile PepisGW ')+u.latest+tr('. Apri Sistema → Aggiornamenti.'),'info',true);
     const box=document.querySelector('[data-key="ota"] .bubbleText');
     if(box&&!box.querySelector('button')){
       const button=document.createElement('button');
-      button.textContent='Vedi aggiornamento →';button.className='text';
+      button.textContent=tr('Vedi aggiornamento →');button.className='text';
       button.onclick=()=>{dismiss('ota',true);location.hash='clock';if(!$('updates').open)$('updates').showModal();};
       box.append(button);
     }
   }else if(last||sessionStorage.getItem('pepis-update')){
-    notify('ota',u.detail||'Controllo completato.','ok');last=0;
+    notify('ota',serviceText(u.detail)||tr('Controllo completato.'),'ok');last=0;
     const before=sessionStorage.getItem('pepis-update');
     sessionStorage.removeItem('pepis-update');
     if(before&&before!==s.version&&u.phase==='done')setTimeout(()=>location.reload(),1800);
@@ -151,12 +151,12 @@ window.drawOTA=s=>{
 async function run(action){
   const version=state.ota.latest;
   if(action==='install'){
-    if(!await askUser('Installare PepisGW '+version+'?','Il pannello e i servizi di rete verranno riavviati. Mantieni alimentata la chiavetta. Si consiglia di salvare un backup prima di procedere.','Installa'))return;
+    if(!await askUser(tr('Installare PepisGW ')+version+'?',tr('Il pannello e i servizi di rete verranno riavviati. Mantieni alimentata la chiavetta. Si consiglia di salvare un backup prima di procedere.'),tr('Installa')))return;
     if($('installOTA').disabled||version!==state.ota.latest)return;
     sessionStorage.setItem('pepis-update',state.version);
   }
   pendingOTA=true;window.syncOTA();
-  notify('ota','Contatto GitHub…','progress');
+  notify('ota',tr('Contatto GitHub…'),'progress');
   try{
     state.ota=await request('ota',{action,version});
     last=Date.now();

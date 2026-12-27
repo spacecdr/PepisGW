@@ -28,6 +28,10 @@ Puoi anche scaricare e leggere [install.sh](install.sh) prima di eseguirlo. Il p
 2. Una nuova installazione genera credenziali distinte per `admin` e per l’eventuale nuovo hotspot. Leggile da root con `cat /var/lib/pepispanel/first-login`. Custodiscile, cambiale dal pannello e rimuovi il promemoria dopo aver verificato il nuovo accesso. I profili e le password esistenti vengono conservati.
 3. Scegli **Client** o **Hotspot** nella Panoramica. Via Wi-Fi apri in HTTPS l’indirizzo indicato. Il certificato è autofirmato. Verifica l’identità della chiavetta prima dell’accesso. L’indirizzo iniziale dell’AP è normalmente `192.168.4.1`.
 
+## Lingua del pannello
+
+Dalla versione 2.1 il pannello usa la prima lingua del browser disponibile tra italiano e inglese. Se nessuna corrisponde, usa l’inglese. Il pulsante con il globo **IT / EN** permette di scegliere la lingua o di tornare al rilevamento automatico anche prima di accedere e durante il recupero via USB. La scelta resta nel browser per ciascun indirizzo, anche senza Internet. Le impostazioni del dispositivo non cambiano.
+
 ## Cosa puoi gestire
 
 | Area | Funzioni |

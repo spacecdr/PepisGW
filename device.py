@@ -16,7 +16,7 @@ import hotdns
 
 import wan
 
-VERSION = '2.0'
+VERSION = '2.1'
 DATA = Path('/var/lib/pepispanel')
 USB = '192.168.5.1'
 CLIENT_FILE = DATA/'client'

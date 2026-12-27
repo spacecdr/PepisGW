@@ -3,8 +3,8 @@
 (()=>{
 let opened=null,active=-1,rows=[],seq=0;
 const menu=document.createElement('div'),query=document.createElement('input'),list=document.createElement('div');
-menu.className='choiceMenu';query.type='search';query.autocomplete='off';query.placeholder='Cerca…';
-query.setAttribute('aria-label','Filtra opzioni');query.setAttribute('role','combobox');
+menu.className='choiceMenu';query.type='search';query.autocomplete='off';query.placeholder=tr('Cerca…');
+query.setAttribute('aria-label',tr('Filtra opzioni'));query.setAttribute('role','combobox');
 list.id='choiceList';list.setAttribute('role','listbox');query.setAttribute('aria-controls',list.id);
 query.setAttribute('aria-expanded','true');menu.append(query,list);
 function close(focus=false){
@@ -50,7 +50,7 @@ function render(){
     row.onclick=()=>choose(i);
     fragment.append(row);rows[i]=row;
   }
-  if(!rows.length)list.textContent='Nessun risultato';
+  if(!rows.length)list.textContent=tr('Nessun risultato');
   else list.append(fragment);
   const rect=trigger.getBoundingClientRect(),width=Math.min(innerWidth-20,Math.max(rect.width,235));
   const below=innerHeight-rect.bottom-16,above=rect.top-16,up=below<240&&above>below;
@@ -91,7 +91,7 @@ query.oninput=render;query.onkeydown=keys;
 function attach(select){
   if(select.classList.contains('choiceSource'))return;
   const trigger=document.createElement('span'),value=document.createElement('span');
-  const label=select.getAttribute('aria-label')||select.closest('label')?.firstChild?.textContent?.trim()||'Seleziona';
+  const label=select.getAttribute('aria-label')||select.closest('label')?.firstChild?.textContent?.trim()||tr('Seleziona');
   const item={select,trigger};
   trigger.className='choice';trigger.id='choiceControl'+(++seq);
   trigger.setAttribute('role','combobox');trigger.setAttribute('aria-controls',list.id);
@@ -101,7 +101,7 @@ function attach(select){
   select.setAttribute('aria-hidden','true');select.after(trigger);
   let signature;
   function sync(){
-    const text=select.selectedOptions[0]?.label||'Seleziona…';
+    const text=select.selectedOptions[0]?.label||tr('Seleziona…');
     if(value.textContent!==text)value.textContent=text;
     trigger.setAttribute('aria-label',label+' · '+text);
     trigger.setAttribute('aria-disabled',String(select.disabled));trigger.tabIndex=select.disabled?-1:0;

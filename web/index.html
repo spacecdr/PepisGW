@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PepisGW · OpenStick</title>
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/feedback.js"></script><script defer src="/app.js"></script><script defer src="/wan.js"></script>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/en.js"></script><script defer src="/i18n.js"></script><script defer src="/feedback.js"></script><script defer src="/app.js"></script><script defer src="/wan.js"></script>
 <link rel="stylesheet" href="/tools.css"><script defer src="/tools.js"></script><script defer src="/dns.js"></script><script defer src="/support.js"></script><script defer src="/choices.js"></script><script defer src="/system.js"></script>
 </head>
 <body>
@@ -11,7 +11,7 @@
 <div id="loading" role="status">Connessione alla chiavetta…</div>
 <section id="login" hidden>
 <form class="login box" id="auth">
- <div class="brand"><i data-icon="radio-tower"></i>Pepis<span>GW</span><small class="version">v@@VERSION@@</small></div>
+ <div class="brand"><i data-icon="radio-tower"></i>Pepis<span>GW</span><small class="version">v@@VERSION@@</small><button class="langTrigger" type="button"></button></div>
  <h1>Accesso amministratore</h1><p>Accedi per gestire la tua chiavetta.</p>
  <label>Utente<input name="user" autocomplete="username" value="admin" required></label>
  <label>Password<div class="field"><input name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" aria-label="Mostra password"><i data-icon="eye"></i></button></div></label>
@@ -42,7 +42,7 @@
 </aside>
 <main>
  <header><div class="topmeta"><span class="dot"></span><span id="access"></span><small class="version">v@@VERSION@@</small></div>
- <div class="actions"><span id="localtime" data-tip="Ora della chiavetta"></span><button id="refresh" data-tip="Aggiorna stato" aria-label="Aggiorna stato"><i data-icon="refresh-cw"></i></button><button id="exit" data-tip="Esci" aria-label="Esci"><i data-icon="log-out"></i></button></div></header>
+ <div class="actions"><span id="localtime" data-tip="Ora della chiavetta"></span><button class="langTrigger" type="button"></button><button id="refresh" data-tip="Aggiorna stato" aria-label="Aggiorna stato"><i data-icon="refresh-cw"></i></button><button id="exit" data-tip="Esci" aria-label="Esci"><i data-icon="log-out"></i></button></div></header>
  <div class="body">
  <div class="pageTitle"><h1 id="title"></h1><div class="updated" id="updated"></div>
  <div id="wanQuick" hidden><button class="wanLink" data-go="wan" aria-label="Stato Internet e dettagli WAN"><i data-icon="earth"></i><span id="wanNow"></span><i data-icon="chevron-right"></i></button><select id="wanHome" aria-label="Uscita Internet" disabled></select></div></div>
