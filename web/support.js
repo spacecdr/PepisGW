@@ -129,6 +129,6 @@ window.supportPage=view=>{
   if(view==='tailnet')refresh();
   else {$('tsLogin').removeAttribute('href');$('tsLogin').hidden=true;}
 };
-setInterval(()=>{if(state&&page==='tailnet'&&!document.hidden)refresh();},5000);
+setInterval(()=>{if(state&&page==='tailnet'&&!document.hidden&&!restartingServices(state.ota))refresh();},5000);
 if(state)window.supportPage(page);
 })();

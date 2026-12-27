@@ -12,7 +12,11 @@ let nearby=[], choices=[], networkState='', scanId='';
 function icons(){
   all('[data-icon]').forEach(node=>node.outerHTML=icon(node.dataset.icon));
 }
-let disconnected=false;
+// Preserve the version of the loaded scripts separately from the live badges.
+const pageVersion=document.querySelector('.topmeta .version').textContent.trim().slice(1);
+const restartingServices=u=>!!u?.busy&&['installing','verifying','rollback'].includes(u.phase);
+let disconnected=false,offlineDuringOTA=false;
+const connectionHint=()=>offlineDuringOTA?tr('Aggiornamento in corso'):tr('Collegamento interrotto. Ultimo stato noto.');
 const bytesOf=text=>new TextEncoder().encode(text).length;
 const dirtyNetwork=()=>window.gwDNSDirty?.()||forms.some(f=>f.dataset.dirty&&['lan','wifi'].includes(f.dataset.kind));
 function networkBlock(kind){
@@ -30,7 +34,7 @@ function syncControls(){
     $(id).setAttribute('aria-pressed',String(active));
     $(id).disabled=locked||!!reason||active||(client&&!state.clientSSID);
   }
-  const block=disconnected?tr('Collegamento interrotto. Ultimo stato noto.'):reason||(!state.clientSSID?tr('Scegli una rete in «Rete client» per collegarti.'):'');
+  const block=disconnected?connectionHint():reason||(!state.clientSSID?tr('Scegli una rete in «Rete client» per collegarti.'):'');
   $('radioBlock').textContent=block;
   $('radioBlock').hidden=!block;
   $('wifiBlocked').textContent=reason;
@@ -185,6 +189,7 @@ function draw(s){
   $('rescue').hidden=!s.usb;
   document.querySelector('.topmeta .dot').style.background='';
   $('access').textContent=s.usb?tr('Accesso USB'):s.remote?'Tailscale · admin':'Wi-Fi · admin';
+  for(const badge of all('.topmeta .version,.brand .version'))badge.textContent='v'+s.version;
   $('debian').textContent='Debian '+s.debian;
   const ap=s.apMode&&s.wifi;
   for(const [id,name] of [['homeClientName',s.clientSSID||tr('Da configurare')],['homeAPName',s.ssid]]){
@@ -277,9 +282,11 @@ async function read(manual=false){
   reading=true;
   $('refresh').classList.add('spin');
   try{
-    const requestedJob=jobId;
+    const requestedJob=jobId,priorOTA=state?.ota;
     const s=await request('status');
     if(sending || requestedJob!==jobId || window.gwPowerWatching) return;
+    // A status request started before the install acknowledgement may still report 'ready'.
+    if(priorOTA!==state?.ota&&state?.ota?.busy)return;
     if(window.gwObservePower?.(s.power))return;
     if(!$('zone').options.length){
       const zones=await request('zones');
@@ -287,7 +294,8 @@ async function read(manual=false){
     }
     state=s;
     lastSync=Date.now();
-    if(disconnected) notify('link',tr('Collegamento ristabilito.'),'ok');
+    if(disconnected&&!offlineDuringOTA)notify('link',tr('Collegamento ristabilito.'),'ok');
+    offlineDuringOTA=false;
     disconnected=false;
     $('loading').hidden=$('login').hidden=true;
     $('app').hidden=false;
@@ -295,14 +303,20 @@ async function read(manual=false){
     draw(s);
     window.drawOTA?.(s);
     forms.filter(form=>!form.dataset.dirty).forEach(fill);
-    if(manual&&!working)notify('refresh',tr('Stato aggiornato.'),'ok');
+    if(manual&&!working&&!s.ota?.busy)notify('refresh',tr('Stato aggiornato.'),'ok');
     handleJob(s.job);
   }catch(e){
     if(!$('login').hidden) return;
     if(state){
       disconnected=true;
+      offlineDuringOTA=!!window.gwOTARetry?.();
       syncControls();
-      if(window.gwOTARetry?.())return;
+      if(offlineDuringOTA){
+        dismiss('link');
+        $('access').textContent=tr('Aggiornamento in corso');
+        document.querySelector('.topmeta .dot').style.background='var(--amber)';
+        return;
+      }
       const paused=sessionStorage.getItem('section')==='scan'&&state.apMode&&!state.usb;
       notify('link',(paused?tr('Hotspot in pausa per la scansione. Riprovo automaticamente. '):tr('Connessione interrotta. Riprovo automaticamente. '))+(sessionStorage.getItem('notice')||tr('I dati mostrati risalgono all’ultima lettura.')),'error');
       $('access').textContent='Offline';

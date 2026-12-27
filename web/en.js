@@ -1,8 +1,9 @@
 'use strict';
 // PepisGW UI and service messages. Italian is the source language.
 const gwEnglish = Object.freeze({
-  "Aggiornamento in corso. Attendo che il pannello torni online. Mantieni alimentata la chiavetta.": "Updating. Waiting for the panel to reconnect. Keep the device powered.",
-  "Pannello ancora irraggiungibile. Verifica il collegamento USB. Il controllo prosegue.": "Panel still unreachable. Check USB connectivity. Retrying automatically.",
+  "Aggiornamento in corso": "Updating",
+  "Aggiornamento in corso. Attendo la risposta del pannello. Mantieni alimentata la chiavetta.": "Updating. Waiting for the panel to respond. Keep the device powered.",
+  "Il pannello non risponde da oltre 90 secondi. Riprovo automaticamente. Mantieni alimentata la chiavetta.": "No response from the panel for over 90 seconds. Retrying automatically. Keep the device powered.",
   "Password modificata. Accedi di nuovo.": "Password changed. Sign in again.",
   "Notifiche": "Notifications",
   "Connessione alla chiavetta…": "Connecting to the device…",

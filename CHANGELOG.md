@@ -1,3 +1,17 @@
+## PepisGW 2.2.2 · OTA cumulativa
+
+Su alcune OpenStick UZ801 alimentate via USB, **Spegni** provocava un riavvio immediato. Ora il pulsante arresta Debian con `systemctl halt`. Per riaccendere la chiavetta dopo l’arresto, scollega e ricollega l’alimentazione. **Riavvia** continua a usare `systemctl reboot`.
+
+Durante le prossime installazioni, anche se chiudi la finestra degli aggiornamenti, il pannello mostra un solo avviso OTA durante il riavvio dei servizi. I numeri di versione si aggiornano insieme. Il primo passaggio alla 2.2.2 usa ancora la pagina della versione di partenza.
+
+Include tutte le funzioni e correzioni precedenti. Da **Sistema → Aggiornamenti** puoi passare direttamente alla 2.2.2. Se parti dalla 2.0, 2.1 o 2.2 e usi NTP, attendi prima la sincronizzazione dell’orologio.
+
+## English
+
+On some USB-powered UZ801 devices, **Shut down** caused an immediate restart. It now uses `systemctl halt`. Once the system has halted, disconnect and reconnect power to start it again. **Restart** is unchanged. Future updates keep version labels in sync and use one progress notification while services restart, even if you close the dialog. This cumulative update includes all previous fixes. If you use NTP on 2.0 through 2.2, wait for the clock to sync before updating.
+
+---
+
 ## PepisGW 2.2.1 · OTA cumulativa
 
 Corregge il falso avviso di aggiornamento interrotto quando la sincronizzazione NTP sposta in avanti l’orologio della chiavetta. Il pannello segue la riconnessione durante l’installazione e ricarica la nuova versione quando torna disponibile.

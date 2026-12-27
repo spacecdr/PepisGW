@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
     stack.enter_context(patch.multiple(ota,LOCK=root/'lock',STATE=root/'ota.json'))
     run=stack.enter_context(patch('subprocess.run'))
     stack.enter_context(patch('power.time.sleep'))
-    for op in ('reboot','poweroff'):
+    for op,expected in [('reboot','reboot'),('poweroff','halt')]:
         request=dict(action=op,confirm=op,boot=power.BOOT)
         rejected(power.execute,op)
         for invalid in ({'action':'halt','confirm':'halt'},{'boot':'previous'},{'confirm':False},{'action':[]}):
@@ -50,8 +50,10 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
         with patch.object(ota,'metadata') as check:
             ota.worker('check')
             check.assert_not_called()
+        rejected(power.execute,'halt')
+        rejected(power.execute,'reboot' if op=='poweroff' else 'poweroff')
         power.execute(op)
-        run.assert_called_once_with(['/usr/bin/systemctl','--no-block',op],check=True,timeout=12)
+        run.assert_called_once_with(['/usr/bin/systemctl','--no-block',expected],check=True,timeout=12)
         run.reset_mock()
         with patch('power.time.monotonic',return_value=power.time.monotonic()+91):
             assert not power.pending()

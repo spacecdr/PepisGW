@@ -27,9 +27,9 @@ openssl pkeyutl -verify -pubin -inkey release.pub -rawin -in pepisgw.sha256 -sig
 grep -Eq '^[0-9a-f]{64}  pepisgw_2\.2\.1_arm64\.deb$' pepisgw.sha256
 sha256sum -c pepisgw.sha256
 apt-get update
-apt-get --no-install-recommends --no-remove install ./pepisgw_2.2.1_arm64.deb
+apt-get --no-install-recommends --no-remove install ./pepisgw_2.2.2_arm64.deb
 install -d -m700 /var/cache/pepisgw
-install -m600 pepisgw_2.2.1_arm64.deb /var/cache/pepisgw/
+install -m600 pepisgw_2.2.2_arm64.deb /var/cache/pepisgw/
 ```
 
 Usa il nome del pacchetto presente nel manifesto della tua versione. APT risolve le dipendenze Debian. Tailscale è opzionale e viene gestito separatamente dallo script di installazione. Per saltarlo usa `PEPISGW_SKIP_TAILSCALE=1 sh install.sh`. Prima di installare da remoto tieni a disposizione un collegamento USB. La riattivazione della rete può chiudere la sessione SSH.
@@ -127,6 +127,8 @@ Il comando sostituisce la credenziale web di `admin`, cancella l’eventuale voc
 ### Posso spegnere o riavviare la chiavetta da remoto?
 
 In **Sistema** scegli **Riavvia** oppure **Spegni**. La conferma è obbligatoria. I servizi e i container si fermeranno. Se usi un disco di rete mantieni il server raggiungibile durante l’arresto. Per riaccendere un dispositivo spento devi poter scollegare e ripristinare l’alimentazione.
+
+Dalla 2.2.2 **Spegni** esegue `systemctl halt` per arrestare Debian. La porta USB continua a fornire corrente. Su alcune UZ801 `systemctl poweroff` può causare un riavvio immediato. Il nome dell’unità `pepisgw-power@poweroff` resta invariato per compatibilità. Nel registro del servizio trovi il comando effettivo. **Riavvia** esegue `systemctl reboot`.
 
 Il pannello rifiuta i comandi se è in corso un aggiornamento o un’altra operazione incompatibile. Per controllare le richieste recenti e quelle dell’avvio precedente puoi usare
 

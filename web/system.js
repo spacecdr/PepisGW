@@ -106,16 +106,16 @@ if(state)syncControls();
 
 (()=>{
 let pendingOTA=false,reloading=false;
-const initialVersion=document.querySelector('.topmeta .version').textContent.trim().slice(1);
+let retryMessage='';
 let offlineSince=0;
 window.gwOTARetry=()=>{
   const ota=state?.ota;
-  if(!ota?.busy||(!sessionStorage.getItem('pepis-update')&&ota.phase==='checking'))return false;
+  if(!ota?.busy||(ota.phase==='checking'&&!ota.requested&&!sessionStorage.getItem('pepis-update')))return false;
   if(!offlineSince)offlineSince=performance.now();
   const slow=performance.now()-offlineSince>90000;
-  const detail=slow?tr('Pannello ancora irraggiungibile. Verifica il collegamento USB. Il controllo prosegue.'):
-    tr('Aggiornamento in corso. Attendo che il pannello torni online. Mantieni alimentata la chiavetta.');
-  $('otaMessage').textContent=detail;
+  const detail=slow?tr('Il pannello non risponde da oltre 90 secondi. Riprovo automaticamente. Mantieni alimentata la chiavetta.'):
+    tr('Aggiornamento in corso. Attendo la risposta del pannello. Mantieni alimentata la chiavetta.');
+  retryMessage=$('otaMessage').textContent=detail;
   notify('ota',detail,slow?'warning':'progress',true);
   return true;
 };
@@ -128,19 +128,22 @@ window.syncOTA=()=>{
   $('installOTA').hidden=!u.available;
   $('installOTA').disabled=locked||u.phase!=='ready'||dirty()||!!networkBlock('restore');
   $('openOTA').disabled=!state?.ota;
-  $('otaMessage').textContent=u.busy?serviceText(u.detail):dirty()?tr('Salva o annulla le modifiche prima di installare.'):
+  $('otaMessage').textContent=u.busy?(retryMessage||serviceText(u.detail)):dirty()?tr('Salva o annulla le modifiche prima di installare.'):
     (u.available&&networkBlock('restore'))||serviceText(u.detail)||tr('Verifica la disponibilità di una nuova versione.');
 };
 window.drawOTA=s=>{
   const u=s.ota;
   if(!u)return;
-  offlineSince=0;
+  offlineSince=0;retryMessage='';
   $('otaCurrent').textContent='v'+s.version;
   $('otaLatest').textContent=u.latest?'v'+u.latest:'—';
   $('otaWhen').textContent=u.checked?tr('Ultimo controllo riuscito · ')+new Date(u.checked*1000).toLocaleString(gwLocale):tr('Nessun controllo completato');
-  $('otaDot').hidden=!u.available;
+  $('otaDot').hidden=!u.available||u.busy;
+  const completed=sessionStorage.getItem('pepis-ota-completed');
+  if(completed)sessionStorage.removeItem('pepis-ota-completed');
   if(u.busy){
-    notify('ota',serviceText(u.detail),'progress');last=u.updated;
+    dismiss('link');
+    notify('ota',serviceText(u.detail),'progress');last=u.updated||1;
   }else if(u.phase==='error'){
     sessionStorage.removeItem('pepis-update');last=0;
     notify('ota',serviceText(u.detail),'error');
@@ -156,15 +159,22 @@ window.drawOTA=s=>{
     }
   }else{
     // A restart may skip intermediate polls or end the original admin session.
-    const changed=s.version!==initialVersion;
-    if(last||sessionStorage.getItem('pepis-update')||(u.phase==='done'&&bubbles.get('ota')?.kind==='error')){
+    const changed=s.version!==pageVersion;
+    if((completed===s.version&&u.phase==='done')||last||sessionStorage.getItem('pepis-update')||(u.phase==='done'&&bubbles.get('ota')?.kind==='error')){
       notify('ota',serviceText(u.detail)||tr('Controllo completato.'),'ok');
       last=0;
       sessionStorage.removeItem('pepis-update');
     }
     if(!reloading&&changed&&!dirty()&&!document.querySelector('dialog[open]:not(#updates)')){
       reloading=true;
-      setTimeout(()=>{if(!dirty())location.reload();else reloading=false;},1800);
+      setTimeout(()=>{
+        if(dirty()||document.querySelector('dialog[open]:not(#updates)')||state?.ota?.busy){
+          reloading=false;
+          return;
+        }
+        if(u.phase==='done')sessionStorage.setItem('pepis-ota-completed',s.version);
+        location.reload();
+      },1800);
     }
   }
   window.syncOTA();
@@ -199,7 +209,8 @@ const buttons={reboot:$('restartDevice'),poweroff:$('stopDevice')};
 const failed=tr('Richiesta non riuscita. Controlla il registro di sistema.');
 let submitting=false;
 function blocked(){
-  if(!state?.power?.boot||disconnected)return tr('Collegamento interrotto. Ultimo stato noto.');
+  if(!state?.power?.boot||disconnected)return connectionHint();
+  if(restartingServices(state.ota))return tr('Aggiornamento in corso');
   if(working||sending||submitting||window.gwPowerWatching||state.job?.status==='busy'||
      state.taskBusy||state.ota?.busy||window.gwTaskBusy?.())return tr('Attendi la fine delle operazioni in corso.');
   if(dirtyNetwork()||forms.some(f=>f.dataset.dirty))return tr('Salva o annulla le modifiche in sospeso.');

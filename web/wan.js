@@ -65,6 +65,13 @@ window.drawWan=s=>{
     $(key==='wifi'?'wifiInfo':'mobilePath').textContent=link?[link.dev,link.gateway,link.checked?clock(link.checked):''].filter(Boolean).join(' · '):
       key==='wifi'?(ap?tr('Radio dedicata all’hotspot'):tr('Collegati a una rete client')):(s.auto?tr('In attesa di una connessione dati'):tr('Connessione automatica disattivata'));
   }
+  // During an OTA restart the WAN monitor temporarily has no route or probe.
+  // Resume fault reporting on the first status after verification or rollback.
+  if(restartingServices(s.ota)){
+    for(const key of ['wan-switch','wan-health','wan-fault'])dismiss(key);
+    syncWan();
+    return;
+  }
   if(previous && (previous.active!==w.active||previous.backup!==w.backup||previous.ap!==w.ap)){
     notify('wan-switch','Internet · '+label+(w.reason?' — '+serviceText(w.reason):''),w.backup||!w.active?'warning':'ok');
   }

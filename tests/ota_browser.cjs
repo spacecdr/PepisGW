@@ -11,7 +11,8 @@ const {chromium}=require('playwright-core');
     const errors=[];
     page.on('pageerror',err=>errors.push(String(err)));
     page.setDefaultTimeout(10500);
-    let version='2.2.1',installs=0,offline=false;
+    let version='2.2.2',installs=0,offline=false;
+    let wan={mode:'prefer-wifi',ready:true,active:'wifi',links:{wifi:{online:true}}};
     let ota={phase:'ready',busy:false,latest:'2.3',available:true,detail:'Disponibile PepisGW 2.3.'};
     await page.route('**/*',async r=>{
       const u=new URL(r.request().url()),path=u.pathname;
@@ -19,7 +20,7 @@ const {chromium}=require('playwright-core');
       if(path==='/api/zones')return r.fulfill({json:['UTC']});
       if(path==='/api/status'){
         if(offline)return r.abort();
-        return r.fulfill({json:{version,usb:true,usbRouter:{},wan:{links:{},mode:'prefer-wifi'},
+        return r.fulfill({json:{version,usb:true,usbRouter:{},wan,
           job:{status:'idle'},timestamp:1730000000,zone:'UTC',power:{boot:'sample'},ota,
           savedNetworks:[],clients:[],wifi:true,clientSSID:'Studio',ssid:'PepisGW',prefix:24}});
       }
@@ -41,17 +42,64 @@ const {chromium}=require('playwright-core');
     await page.click('#installOTA');
     await page.click('.decision[open] .primary');
     await page.waitForFunction(()=>state?.ota?.busy);
+    await page.click('#closeOTA');
     assert(await page.isDisabled('#stopDevice'));
+    const snapshot=()=>page.evaluate(async()=>{
+      while(reading)await new Promise(r=>setTimeout(r,20));
+      await read();
+      return {
+        version:[...document.querySelectorAll('.brand .version,.topmeta .version,#systeminfo .metric:first-child span:last-child,#otaCurrent')].map(e=>e.textContent),
+        notices:[...document.querySelectorAll('#bubbles .bubble')].map(e=>e.dataset.key),
+        message:$('otaMessage').textContent,access:$('access').textContent
+      };
+    });
+    const check=async(label)=>{
+      const result=await snapshot();
+      console.log(label,result.version,result.notices,result.access);
+      assert.deepEqual(result.notices,['ota']);
+      assert.deepEqual(result.version,Array(4).fill('v'+version));
+      return result;
+    };
+    wan={mode:'prefer-wifi',ready:false,links:{},error:'Stato WAN da verificare. Controlla il servizio da Recupero USB.'};
+    await check('WAN restart');
     offline=true;
-    await page.waitForFunction(()=>document.querySelector('#otaMessage').textContent.includes('torni online'));
-    assert.equal(await page.locator('[data-key="link"].error').count(),0);
+    const retry=await check('Reconnecting');
+    assert(retry.message.includes('Attendo la risposta'));
+    assert.equal(retry.access,'Aggiornamento in corso');
+    for(const id of ['#powerHint','#radioBlock'])assert.equal(await page.textContent(id),retry.access);
+    assert.doesNotMatch(await page.innerText('body'),/Offline|Connessione interrotta|Collegamento interrotto/);
+    await page.click('#openOTA');
+    assert.equal(await page.innerText('#otaMessage'),retry.message);
+    await page.click('#closeOTA');
+    await page.evaluate(()=>{
+      const now=performance.now.bind(performance);
+      performance.now=()=>now()+91000;
+    });
+    const slow=await check('Delayed response');
+    assert(slow.message.includes('90 secondi'));
+    assert.equal(await page.locator('[data-key="ota"].warning').count(),1);
     offline=false;
     version='2.3';
+    wan={mode:'prefer-wifi',ready:true,active:'wifi',links:{wifi:{online:null}}};
+    ota={...ota,phase:'verifying',available:false,detail:'Verifica in corso…'};
+    await check('New server, previous page');
+    assert(await page.isDisabled('#stopDevice'));
     ota={phase:'done',busy:false,latest:version,available:false,detail:'Installato'};
-    await page.waitForFunction(()=>document.querySelector('.topmeta .version').textContent==='v2.3');
+    await check('Verified');
+    await page.waitForFunction(()=>performance.getEntriesByType('navigation')[0]?.type==='reload'&&document.querySelector('.topmeta .version').textContent==='v2.3');
     await page.waitForSelector('#restartDevice:enabled');
+    assert.equal(await page.locator('[data-key="ota"].ok').count(),1);
     assert.equal(installs,1);
+    wan={mode:'prefer-wifi',ready:false,links:{},error:'Stato WAN da verificare. Controlla il servizio da Recupero USB.'};
+    assert((await snapshot()).notices.includes('wan-fault'));
+    ota={phase:'error',busy:false,latest:version,available:false,detail:'Errore OTA'};
+    await snapshot();
+    assert.equal(await page.locator('[data-key="ota"].error').count(),1);
+    offline=true;
+    const outage=await snapshot();
+    assert(outage.notices.includes('link'));
+    assert.equal(outage.access,'Offline');
     assert.deepEqual(errors,[]);
-    console.log('Reconnected after simulated panel restart, reloaded new UI, one install request OK');
+    console.log('Close, reconnect, consistent versions, reload, one install, real alerts OK');
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

@@ -214,7 +214,7 @@ function zoom(dir){
 $('zoomIn').onclick=()=>zoom(-1);
 $('zoomOut').onclick=()=>zoom(1);
 window.addEventListener('resize',()=>{if(page==='traffic' && series) renderSeries(series);});
-setInterval(()=>{if(page==='traffic' && !document.hidden && state && !graphBusy) refreshTraffic();},2100);
+setInterval(()=>{if(page==='traffic' && !document.hidden && state && !restartingServices(state.ota) && !graphBusy) refreshTraffic();},2100);
 
 let bootFilter='';
 window.filterBoot=(id,title)=>{
@@ -306,7 +306,7 @@ $('logExport').onclick=()=>{
   a.download='PepisGW-'+Date.now()+'-p'+(logIndex+1)+'.log';
   a.click();notify('export',tr('Esportazione della pagina avviata.'),'ok');setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-setInterval(()=>{if(page==='journal' && !document.hidden && state && !paused && !logBusy && !$('detailLog').open) loadLog(0,true);},5000);
+setInterval(()=>{if(page==='journal' && !document.hidden && state && !restartingServices(state.ota) && !paused && !logBusy && !$('detailLog').open) loadLog(0,true);},5000);
 function table(id,headers,rows,idx=0){
   const grid=el('table'),wrap=el('div',undefined,'scroll');
   const per=rowsFit(id,innerWidth<620?48:38,148);

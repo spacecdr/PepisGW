@@ -24,7 +24,7 @@ Se hai dimenticato la password web di `admin`, accedi al terminale della chiavet
 
 **Riavvia** e **Spegni** richiedono conferma. Salva o annulla le modifiche in sospeso e attendi la fine di eventuali attività in corso. Il sistema arresta i servizi e i container. Mantieni alimentata la chiavetta durante l’operazione.
 
-Dopo **Riavvia** il pannello prova a riconnettersi. Via Wi-Fi o Tailscale può essere necessario accedere nuovamente. Se il router ha assegnato un altro indirizzo, controllalo nel router o usa USB. Dopo **Spegni** la perdita del collegamento non prova che l’arresto sia terminato. Verifica lo stato del dispositivo prima di scollegarlo. La riaccensione richiede di ripristinare l’alimentazione.
+Dopo **Riavvia** il pannello prova a riconnettersi. Via Wi-Fi o Tailscale può essere necessario accedere nuovamente. Se il router ha assegnato un altro indirizzo, controllalo nel router o usa USB. Dopo **Spegni** la perdita del collegamento non prova che l’arresto sia terminato. Verifica lo stato del dispositivo prima di scollegarlo. Dalla 2.2.2 il sistema si arresta anche se la porta USB resta alimentata. Per riaccenderlo, scollega e ricollega la chiavetta.
 
 **Backup e ripristino** scarica un file `.pepisgw` cifrato con AES-GCM e passphrase separata di 12–256 caratteri. Conserva la passphrase separatamente. La versione 1 del formato salva profili Wi-Fi personali e aperti, relative chiavi, modalità, hotspot, rete locale, prenotazioni DHCP, zone, PTR, BIND, APN, preferenze WAN e USB, NTP e fuso orario. Il pannello usa `python3-cryptography`, incluso nel pacchetto offline. Proteggi fisicamente la porta USB, che permette anche l’esportazione.
 

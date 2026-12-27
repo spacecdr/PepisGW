@@ -71,7 +71,11 @@ def execute(action):
     if pending()!=action:
         raise ValueError('Expired power request')
     try:
-        subprocess.run(['/usr/bin/systemctl','--no-block',action],check=True,timeout=12)
+        # On USB-powered UZ801 boards poweroff can immediately restart the device.
+        # Keep the existing API and unit names for clients with the old page open.
+        command={'poweroff':'halt','reboot':'reboot'}[action]
+        print('PepisGW systemctl',command,flush=True)
+        subprocess.run(['/usr/bin/systemctl','--no-block',command],check=True,timeout=12)
     except (OSError,subprocess.SubprocessError):
         MARKER.unlink(missing_ok=True)
         raise
