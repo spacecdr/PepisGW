@@ -2,7 +2,7 @@
 
 **La tua OpenStick UZ801 come router Wi-Fi e 4G, gestita dal browser.** PepisGW aggiunge a Debian un pannello per collegare la chiavetta a una rete, creare un hotspot, condividere Internet via USB e controllare cosa succede quando la connessione cade.
 
-[Pagina del progetto](https://spacecdr.github.io/PepisGW/) · [Ultima release](https://github.com/spacecdr/PepisGW/releases/latest) · [Manuale](MANUALE.md) · [FAQ tecniche](FAQ.md) · [Creare una release](RELEASE.md)
+[Pagina del progetto](https://spacecdr.github.io/PepisGW/) · [Ultima release](https://github.com/spacecdr/PepisGW/releases/latest) · [Manuale](MANUALE.md) · [FAQ tecniche](FAQ.md)
 
 ![PepisGW su desktop in modalità client](docs/img/desktop.png)
 
