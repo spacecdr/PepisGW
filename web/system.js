@@ -171,3 +171,119 @@ $('checkOTA').onclick=()=>run('check');
 $('installOTA').onclick=()=>run('install');
 if(state)drawOTA(state);
 })();
+
+(()=>{
+const dialog=$('powerStatus');
+const buttons={reboot:$('restartDevice'),poweroff:$('stopDevice')};
+const failed=tr('Richiesta non riuscita. Controlla il registro di sistema.');
+let submitting=false;
+function blocked(){
+  if(!state?.power?.boot||disconnected)return tr('Collegamento interrotto. Ultimo stato noto.');
+  if(working||sending||submitting||window.gwPowerWatching||state.job?.status==='busy'||
+     state.taskBusy||state.ota?.busy||window.gwTaskBusy?.())return tr('Attendi la fine delle operazioni in corso.');
+  if(dirtyNetwork()||forms.some(f=>f.dataset.dirty))return tr('Salva o annulla le modifiche in sospeso.');
+  return '';
+}
+window.syncPower=()=>{
+  const reason=blocked();
+  for(const button of Object.values(buttons)){
+    button.disabled=!!reason;
+    explain(button,reason);
+  }
+  $('powerHint').hidden=!reason;
+  $('powerHint').textContent=reason;
+};
+$('powerReload').onclick=()=>location.reload();
+dialog.oncancel=e=>e.preventDefault();
+
+async function watch({action,boot}){
+  if(window.gwPowerWatching)return;
+  window.gwPowerWatching=true;
+  const reboot=action==='reboot';
+  dialog.dataset.action=action;
+  dialog.querySelector('use').setAttribute('href','/icons.svg#'+(reboot?'restart':'power'));
+  $('powerTitle').textContent=reboot?tr('Riavvio in corso…'):tr('Spegnimento richiesto');
+  const message=$('powerMessage');
+  message.textContent=reboot?tr('Mantieni alimentata la chiavetta. Il pannello proverà a riconnettersi.'):
+    tr('Richiesta accettata. Attendi che la chiavetta si spenga prima di scollegarla.');
+  $('powerReload').hidden=true;
+  dialog.showModal();
+  dismiss('power');
+  dismiss('link');
+  const start=Date.now();
+  let misses=0;
+  while(Date.now()-start<150000){
+    await new Promise(resolve=>setTimeout(resolve,3000));
+    if(Date.now()-start>12000)$('powerReload').hidden=false;
+    try{
+      const response=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(4500)});
+      // A restart ends Wi-Fi and Tailscale sessions. Return to the sign-in screen.
+      if(response.status===401){location.reload();return;}
+      if(!response.ok)throw Error();
+      const next=(await response.json()).power;
+      if(!next?.boot)throw Error();
+      if(next.boot!==boot){
+        sessionStorage.setItem('pepis-restarted',next.boot);
+        location.reload();
+        return;
+      }
+      if(!next.action){
+        window.gwPowerWatching=false;
+        dialog.close();
+        notify('power',failed,'error');
+        read();
+        return;
+      }
+      misses=0;
+    }catch{
+      if(++misses>=2&&!reboot){
+        message.textContent=tr('Collegamento interrotto. Verifica lo spegnimento della chiavetta prima di scollegarla.');
+        $('powerReload').hidden=false;
+        return;
+      }
+    }
+  }
+  $('powerTitle').textContent=tr('Stato da verificare');
+  message.textContent=tr('La chiavetta non risponde. Controlla il collegamento e l’indirizzo IP, oppure usa la porta USB.');
+  $('powerReload').hidden=false;
+}
+window.gwObservePower=power=>{
+  if(power?.action){watch(power);return true;}
+  if(power?.boot&&sessionStorage.getItem('pepis-restarted')===power.boot){
+    sessionStorage.removeItem('pepis-restarted');
+    notify('power',tr('Riavvio completato. Chiavetta di nuovo online.'),'ok');
+  }
+  return false;
+};
+for(const [action,button] of Object.entries(buttons)){
+  button.onclick=async()=>{
+    if(blocked())return;
+    const reboot=action==='reboot',boot=state.power.boot;
+    const question=reboot?tr('Riavviare la chiavetta?'):tr('Spegnere la chiavetta?');
+    const consequence=reboot?tr('Mantieni alimentata la chiavetta. Al termine potrebbe essere necessario accedere di nuovo.'):
+      tr('Per riaccenderla dovrai scollegare e ricollegare l’alimentazione.');
+    const detail=state.hostname+' · '+tr('Si interromperanno la rete, il pannello e i container in esecuzione.')+'\n\n'+consequence;
+    if(!await askUser(question,detail,reboot?tr('Riavvia'):tr('Spegni'),true))return;
+    const reason=blocked();
+    if(reason||state.power.boot!==boot){
+      notify('power',reason||tr('La chiavetta è stata riavviata. Ricarica il pannello.'),'warning');
+      return;
+    }
+    submitting=true;
+    window.syncPower();
+    notify('power',tr('Invio della richiesta…'),'progress');
+    try{
+      const ack=await request('power',{action,confirm:action,boot});
+      watch(ack);
+    }catch(e){
+      const uncertain=e.name==='TimeoutError'||e.name==='TypeError';
+      notify('power',uncertain?tr('Esito incerto. Controlla lo stato prima di riprovare.'):e.message,'error');
+      read();
+    }finally{
+      submitting=false;
+      window.syncPower();
+    }
+  };
+}
+if(state)window.syncPower();
+})();

@@ -1,0 +1,8 @@
+[Unit]
+Description=PepisGW - %i
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -B /opt/pepispanel/power.py %i
+Restart=no
+UMask=0077

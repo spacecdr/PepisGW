@@ -20,6 +20,12 @@ I menu personalizzati accettano frecce, Invio ed Esc. Negli elenchi con almeno d
 
 **Cambia password** richiede la password attuale di `admin` e la nuova di 12–128 caratteri. Chiude le altre sessioni. L’accesso USB resta diretto. Le credenziali root e Wi-Fi restano separate.
 
+Se hai dimenticato la password web di `admin`, accedi al terminale della chiavetta ed esegui `sudo pepisgw-passwd`. Inserisci la nuova password due volte. Il reset invalida anche la sessione corrente. Vedi la [procedura da terminale](FAQ.md#password-web).
+
+**Riavvia** e **Spegni** richiedono conferma. Salva o annulla le modifiche in sospeso e attendi la fine di eventuali attività in corso. Il sistema arresta i servizi e i container. Mantieni alimentata la chiavetta durante l’operazione.
+
+Dopo **Riavvia** il pannello prova a riconnettersi. Via Wi-Fi o Tailscale può essere necessario accedere nuovamente. Se il router ha assegnato un altro indirizzo, controllalo nel router o usa USB. Dopo **Spegni** la perdita del collegamento non prova che l’arresto sia terminato. Verifica lo stato del dispositivo prima di scollegarlo. La riaccensione richiede di ripristinare l’alimentazione.
+
 **Backup e ripristino** scarica un file `.pepisgw` cifrato con AES-GCM e passphrase separata di 12–256 caratteri. Conserva la passphrase separatamente. La versione 1 del formato salva profili Wi-Fi personali e aperti, relative chiavi, modalità, hotspot, rete locale, prenotazioni DHCP, zone, PTR, BIND, APN, preferenze WAN e USB, NTP e fuso orario. Il pannello usa `python3-cryptography`, incluso nel pacchetto offline. Proteggi fisicamente la porta USB, che permette anche l’esportazione.
 
 Per importare, seleziona il file, indica la passphrase e scegli **Verifica backup**. Controlla l’anteprima prima di confermare. Per impostazione iniziale la chiavetta conserva i propri interruttori del gateway e dell’offerta DNS USB. Gli indirizzi DNS distribuiti sono condivisi con l’hotspot quando l’offerta USB è attiva. Le reti salvate estranee al backup restano disponibili. L’accesso BIND dal client va autorizzato di nuovo se cambia il profilo. Un nuovo APN viene usato alla prossima connessione dati.

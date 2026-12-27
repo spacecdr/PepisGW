@@ -19,17 +19,17 @@ La compatibilità è stata verificata su UZ801. Il programma richiede una radio 
 <a id="pacchetto"></a>
 ### Come installo direttamente il file .deb?
 
-Scarica da [Releases](https://github.com/spacecdr/PepisGW/releases/latest) il pacchetto ARM64, `pepisgw.sha256` e `pepisgw.sha256.sig`. Aggiungi nella stessa cartella la copia fidata di `release.pub`. Esempio per la versione 2.0, da root.
+Scarica da [Releases](https://github.com/spacecdr/PepisGW/releases/latest) il pacchetto ARM64, `pepisgw.sha256` e `pepisgw.sha256.sig`. Aggiungi nella stessa cartella la copia fidata di `release.pub`. Esempio per la versione 2.2, da root.
 
 ```sh
 set -e
 openssl pkeyutl -verify -pubin -inkey release.pub -rawin -in pepisgw.sha256 -sigfile pepisgw.sha256.sig
-grep -Eq '^[0-9a-f]{64}  pepisgw_2\.0_arm64\.deb$' pepisgw.sha256
+grep -Eq '^[0-9a-f]{64}  pepisgw_2\.2_arm64\.deb$' pepisgw.sha256
 sha256sum -c pepisgw.sha256
 apt-get update
-apt-get --no-install-recommends --no-remove install ./pepisgw_2.0_arm64.deb
+apt-get --no-install-recommends --no-remove install ./pepisgw_2.2_arm64.deb
 install -d -m700 /var/cache/pepisgw
-install -m600 pepisgw_2.0_arm64.deb /var/cache/pepisgw/
+install -m600 pepisgw_2.2_arm64.deb /var/cache/pepisgw/
 ```
 
 Usa il nome del pacchetto presente nel manifesto della tua versione. APT risolve le dipendenze Debian. Tailscale è opzionale e viene gestito separatamente dallo script di installazione. Per saltarlo usa `PEPISGW_SKIP_TAILSCALE=1 sh install.sh`. Prima di installare da remoto tieni a disposizione un collegamento USB. La riattivazione della rete può chiudere la sessione SSH.
@@ -95,6 +95,30 @@ swapon --show
 ### Posso usare una condivisione come disco Docker?
 
 Per le cartelle dati puoi usare SSHFS, SMB o NFS. Per ospitare l’intero motore su archivio remoto serve il disco virtuale SSHFS. Il pannello verifica lo spazio per le immagini ARM64. Ferma i container e scollega il disco prima di cambiare collegamento. I file e le chiavi del server restano sotto la tua responsabilità. Vedi il [manuale](MANUALE.md) per i limiti di RAM e storage.
+
+<a id="password-web"></a>
+### Ho dimenticato la password di admin. Come la reimposto?
+
+Dalla 2.2 accedi al terminale della chiavetta via SSH, con un account autorizzato a usare sudo, ed esegui
+
+```sh
+sudo pepisgw-passwd
+```
+
+Da root basta `pepisgw-passwd`. Se sudo chiede di autenticarti, usa la password del tuo utente Linux. Al prompt del comando inserisci due volte una nuova password web di 12–128 caratteri. Non occorre la vecchia password web. I caratteri rimangono nascosti. Se la conferma non coincide, la password precedente rimane valida.
+
+Il comando sostituisce la credenziale web di `admin`, cancella l’eventuale voce admin dal promemoria iniziale e revoca le sessioni al successivo contatto con il pannello. Non richiede riavvio. Le credenziali Linux, SSH, Wi-Fi e Tailscale rimangono invariate. Via USB l’accesso diretto resta disponibile.
+
+### Posso spegnere o riavviare la chiavetta da remoto?
+
+In **Sistema** scegli **Riavvia** oppure **Spegni**. La conferma è obbligatoria. I servizi e i container si fermeranno. Se usi un disco di rete mantieni il server raggiungibile durante l’arresto. Per riaccendere un dispositivo spento devi poter scollegare e ripristinare l’alimentazione.
+
+Il pannello rifiuta i comandi se è in corso un aggiornamento o un’altra operazione incompatibile. Per controllare le richieste recenti e quelle dell’avvio precedente puoi usare
+
+```sh
+sudo journalctl -b -u pepispanel -u pepisgw-power@reboot -u pepisgw-power@poweroff -n 40
+sudo journalctl -b -1 -u pepispanel -u pepisgw-power@reboot -u pepisgw-power@poweroff -n 40
+```
 
 ### Come proteggo il pannello?
 

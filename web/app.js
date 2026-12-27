@@ -56,6 +56,7 @@ function syncControls(){
     hint.textContent=why||(form.dataset.dirty?problem:'');hint.hidden=!hint.textContent;
   });
   window.syncSystem?.(locked);
+  window.syncPower?.(locked);
   window.syncOTA?.();
   window.syncWan?.();
   window.syncDns?.(locked||!!networkBlock('hotdns'));
@@ -272,13 +273,14 @@ function handleJob(job){
   for(const key of ['notice','job','section','target','success']) sessionStorage.removeItem(key);
 }
 async function read(manual=false){
-  if(reading || sending) return;
+  if(reading || sending || window.gwPowerWatching) return;
   reading=true;
   $('refresh').classList.add('spin');
   try{
     const requestedJob=jobId;
     const s=await request('status');
-    if(sending || requestedJob!==jobId) return;
+    if(sending || requestedJob!==jobId || window.gwPowerWatching) return;
+    if(window.gwObservePower?.(s.power))return;
     if(!$('zone').options.length){
       const zones=await request('zones');
       for(const zone of zones) option('zone',zone,zone.replaceAll('_',' '));

@@ -688,3 +688,36 @@ button.langTrigger:hover{background:#19353b;border-color:#50958b}
 #languageDialog>button{width:100%;border:1px solid #394957;background:transparent}
 @media(max-width:540px){#localtime{display:none}.actions{gap:1px}.actions button.langTrigger{gap:4px;padding:5px 7px}.topmeta{gap:6px}}
 @media(max-width:370px){header .langTrigger svg{display:none}.login .brand{font-size:20px}.login .langTrigger{padding:5px}}
+
+.powerActions{margin-left:auto;display:flex;gap:8px}
+.powerActions button{background:#1b2835;color:#d4e5f4;border-color:#374659}
+.powerActions #stopDevice{background:#302127;color:#ffb6ae;border-color:#593239}
+.powerActions #stopDevice:hover:enabled{background:#47232b}
+.powerActions button:disabled{opacity:.5}
+#powerHint{width:100%;color:var(--amber);font-size:13px}
+#powerStatus footer{justify-content:flex-end}
+#powerStatus[data-action=poweroff] .decisionHeader svg{background:#48272e;color:#ffb1a7}
+#powerStatus[data-action=reboot] .decisionHeader svg{animation:rotate 2.5s linear infinite}
+@media(max-width:1090px){.systemBar button{font-size:13px;padding:9px;gap:6px}}
+@media(max-width:920px){
+ .systemBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .systemBar button{min-width:0;font-size:12px;padding:7px 4px;line-height:1.18}
+ .powerActions,#powerHint{grid-column:1/-1;margin:0}
+ .powerActions{gap:6px}
+ .powerActions button{flex:1;min-height:38px;font-size:13px}
+ .powerActions button>svg{display:block;width:16px;height:16px}
+}
+@media(max-width:365px){.systemBar>button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#powerStatus[data-action=reboot] .decisionHeader svg{animation:none}}
+
+@media(max-width:850px) and (max-height:840px){
+ #clock{gap:8px;--inset:12px}
+ #clock .box{padding-block:11px}
+ #clock .detail .metric{padding-block:2px;line-height:1.28}
+ #clock .heading{margin-bottom:5px}
+ #clockread{font-size:15px;margin-top:3px}
+ #clock label{padding-block:6px}
+ #clock .toggle{padding-bottom:1px}
+ #clock form footer{margin-top:5px;padding-top:6px}
+ #clock .systemBar>button{min-height:39px;padding-block:5px}
+}

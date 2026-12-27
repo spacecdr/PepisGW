@@ -22,6 +22,9 @@ export temp
 python3 -B - <<'PY' &
 import os,hashlib,secrets,server,device
 device.DATA=device.Path(os.environ['temp'])
+# The isolated server cannot start a real power service, even on regression.
+server.power.MARKER=device.DATA/'power.json'
+server.power.schedule=lambda data:dict(action=data['action'],boot='simulated')
 key=secrets.token_hex(16)
 salt=b'test'
 (device.DATA/'admin').write_bytes(salt+b':'+hashlib.pbkdf2_hmac('sha256',key.encode(),salt,240000))
@@ -45,11 +48,20 @@ grep -q 'gwEnglish' "$temp/reply"
 test "$(req "$url/i18n.js")" = 200
 grep -q 'gwLanguage' "$temp/reply"
 test "$(req "$url/api/status")" = 401
+test "$(req -d '{"action":"reboot"}' "$url/api/power")" = 401
 test "$(req "$url/recupero")" = 404
 test "$(req --data-binary @"$temp/body" "$url/api/login")" = 200
 test "$(req "$url/api/status")" = 200
 grep -q '"remote": true' "$temp/reply"
 grep -q '"usb": false' "$temp/reply"
 test "$(req -d '{"op":"off"}' "$url/api/tailnet")" = 403
+test "$(req -d '{"action":"reboot"}' "$url/api/power")" = 202
+grep -q simulated "$temp/reply"
+python3 -B - <<'PY'
+import os,secrets,admin_auth
+admin_auth.replace(admin_auth.Path(os.environ['temp']),secrets.token_urlsafe(20))
+PY
+test "$(req "$url/api/status")" = 401
+test "$(req -d '{"action":"reboot"}' "$url/api/power")" = 401
 echo "HTTPS Tailscale, sessione e blocco gestione remota OK"
 LAB

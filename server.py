@@ -2,7 +2,6 @@
 from collections import defaultdict, deque
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import os
 import fcntl
 import hashlib
 import hmac
@@ -16,11 +15,13 @@ import struct
 import threading
 import time
 import device
+import admin_auth
 import monitor
 import history
 import tailnet
 import operations
 import ota
+import power
 import coordination as coord
 import storage
 import volumes
@@ -35,6 +36,7 @@ FILES = {'/en.js':('en.js','application/javascript; charset=utf-8'),
 SESSIONS = {}
 FAILURES = defaultdict(deque)
 auth_lock = threading.Lock()
+write_gate = threading.Lock()
 cookie_name = '__Host-pepis'
 session_lifetime = 1800
 READS = {'/api/history':history.diagnose, '/api/traffic':monitor.traffic, '/api/journal':monitor.journal, '/api/inventory':monitor.inventory,
@@ -42,9 +44,26 @@ READS = {'/api/history':history.diagnose, '/api/traffic':monitor.traffic, '/api/
          '/api/hotdns-info':lambda _:device.dns_info(), '/api/task':lambda _:dict(operations.job)}
 
 
+# Read under auth_lock. A terminal reset also invalidates existing cookies and
+# login throttling state, even if the panel stays running throughout the change.
+admin_record=None
+
+
+def current_admin():
+    global admin_record
+    record=(device.DATA/'admin').read_bytes()
+    if admin_record!=record:
+        SESSIONS.clear()
+        FAILURES.clear()
+        admin_record=record
+    return record
+
+
 def login(ip, body, replacement=None, keep=None):
+    global admin_record
     now = time.monotonic()
     with auth_lock:
+        record=current_admin()
         for host in list(FAILURES):
             attempts = FAILURES[host]
             while attempts and now - attempts[0] > 60:
@@ -54,26 +73,15 @@ def login(ip, body, replacement=None, keep=None):
         attempts = FAILURES[ip]
         if len(attempts)>=6:
             return 429, ''
-        salt, expected = (device.DATA/'admin').read_bytes().split(b':',1)
+        salt, expected = record.split(b':',1)
         actual = hashlib.pbkdf2_hmac('sha256',body['password'].encode(),salt,240000)
         if body['user']!='admin' or not hmac.compare_digest(actual, expected):
             attempts.append(now)
             return 401, ''
         attempts.clear()
         if replacement is not None:
-            device.require(isinstance(replacement,str) and 12<=len(replacement)<=128 and
-                           replacement.isprintable() and replacement.strip() and replacement!=body['password'],
-                           'Scegli una nuova password da 12 a 128 caratteri.')
-            salt=secrets.token_hex(16).encode()
-            digest=hashlib.pbkdf2_hmac('sha256',replacement.encode(),salt,240000)
-            admin=device.DATA/'admin'
-            temp=admin.with_suffix('.tmp')
-            with temp.open('wb') as stream:
-                os.fchmod(stream.fileno(),0o600)
-                stream.write(salt+b':'+digest)
-                stream.flush()
-                os.fsync(stream.fileno())
-            temp.replace(admin)
+            device.require(replacement!=body['password'],'Scegli una password diversa.')
+            admin_record=admin_auth.replace(device.DATA,replacement,expected=record)
             for key in list(SESSIONS):
                 if key!=keep:
                     del SESSIONS[key]
@@ -232,6 +240,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(status,{'error':'Attendi un minuto.' if status==429 else 'Credenziali errate.'})
                 return self.reply(200,{},headers={'Set-Cookie':f'{cookie_name}={key}; Path=/; Secure; HttpOnly; SameSite=Strict'})
             with auth_lock:
+                current_admin()
                 if post and self.path=='/api/logout':
                     SESSIONS.pop(token,None)
                     return self.reply(200,{},headers={'Set-Cookie':f'{cookie_name}=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict'})
@@ -239,6 +248,24 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(401,{'login':True})
                 if (post and self.path not in READS and (self.path!='/api/tailnet' or data.get('op'))) or self.headers.get('X-Pepis-Active')=='1':
                     SESSIONS[token]=time.monotonic()+session_lifetime
+        changing=post and self.path not in READS and not (
+            (self.path=='/api/tailnet' and not data.get('op')) or
+            (self.path=='/api/recovery' and data.get('action')=='status'))
+        if changing and not write_gate.acquire(False):
+            return self.reply(409,{'error':power.WAIT})
+        try:
+            if changing and power.pending():
+                return self.reply(409,{'error':power.PENDING})
+            return self.authorized(post,data if post else None,usb,remote,None if usb else token)
+        finally:
+            if changing:
+                write_gate.release()
+
+    def authorized(self,post,data,usb,remote,token):
+        if post and self.path=='/api/power':
+            result=power.schedule(data)
+            print('PepisGW',result['action'],'via',self.server.iface,flush=True)
+            return self.reply(202,result)
         if post and self.path=='/api/ota':
             device.require(device.lock.acquire(timeout=6),'Operazione di sistema in corso.')
             try:
@@ -286,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
         if post and self.path in ('/api/diagnose','/api/docker'):
             return self.reply(202,operations.start(self.path[5:],data))
         if not post and self.path=='/api/status':
-            return self.reply(200,dict(device.snapshot(),ota=ota.status(),usb=usb,remote=remote,taskBusy=operations.lock.locked()))
+            return self.reply(200,dict(device.snapshot(),power=power.status(),ota=ota.status(),usb=usb,remote=remote,taskBusy=operations.lock.locked()))
         if not post and self.path=='/api/zones':
             return self.reply(200,device.ZONES)
         if post and self.path in ('/api/wan','/api/hotdns','/api/usb','/api/scan','/api/client','/api/mode','/api/lan','/api/wifi','/api/clock','/api/lte'):

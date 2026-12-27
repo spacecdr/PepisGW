@@ -1,6 +1,7 @@
 'use strict';
 // PepisGW UI and service messages. Italian is the source language.
 const gwEnglish = Object.freeze({
+  "Password modificata. Accedi di nuovo.": "Password changed. Sign in again.",
   "Notifiche": "Notifications",
   "Connessione alla chiavetta…": "Connecting to the device…",
   "Accesso amministratore": "Administrator sign-in",
@@ -1248,5 +1249,26 @@ const gwEnglish = Object.freeze({
   "Disco collegato": "Disk connected",
   "Disco scollegato": "Disk disconnected",
   "Permesso negato.": "Permission denied.",
-  "Sconosciuto": "Unknown"
+  "Sconosciuto": "Unknown",
+  "Spegni": "Shut down",
+  "Ricarica pannello": "Reload panel",
+  "Richiesta non riuscita. Controlla il registro di sistema.": "Request failed. Check the system log.",
+  "Attendi la fine delle operazioni in corso.": "Wait for the current operations to finish.",
+  "Spegnimento o riavvio già richiesto.": "A shutdown or restart is already pending.",
+  "Conferma il comando selezionato.": "Confirm the selected action.",
+  "La chiavetta è stata riavviata. Ricarica il pannello.": "The device restarted. Reload the panel.",
+  "Riavvio in corso…": "Restarting…",
+  "Spegnimento richiesto": "Shutdown requested",
+  "Mantieni alimentata la chiavetta. Il pannello proverà a riconnettersi.": "Keep the device powered. The panel will try to reconnect.",
+  "Richiesta accettata. Attendi che la chiavetta si spenga prima di scollegarla.": "Request accepted. Wait for the device to shut down before unplugging it.",
+  "Collegamento interrotto. Verifica lo spegnimento della chiavetta prima di scollegarla.": "Connection lost. Check that the device has shut down before unplugging it.",
+  "La chiavetta non risponde. Controlla il collegamento e l’indirizzo IP, oppure usa la porta USB.": "Device unresponsive. Check the connection and IP address or use USB.",
+  "Riavvio completato. Chiavetta di nuovo online.": "Restart complete. The device is back online.",
+  "Riavviare la chiavetta?": "Restart the device?",
+  "Spegnere la chiavetta?": "Shut down the device?",
+  "Mantieni alimentata la chiavetta. Al termine potrebbe essere necessario accedere di nuovo.": "Keep the device powered. You may need to sign in again.",
+  "Per riaccenderla dovrai scollegare e ricollegare l’alimentazione.": "To turn it back on, disconnect and reconnect power.",
+  "Si interromperanno la rete, il pannello e i container in esecuzione.": "Network connections, the panel and running containers will stop.",
+  "Invio della richiesta…": "Sending request…",
+  "Esito incerto. Controlla lo stato prima di riprovare.": "Request unconfirmed. Check the device before retrying."
 });

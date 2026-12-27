@@ -18,7 +18,7 @@
 <h1>La tua rete,<br><em>in una chiavetta.</em></h1>
 <p class="lead">Usa la tua OpenStick come client Wi-Fi o hotspot 4G. Con PepisGW scegli come collegarti, gestisci i dispositivi e controlli il traffico dal browser.</p>
 <div class="actions"><a class="cta" href="#installa">Installa PepisGW <span>↓</span></a><a class="secondary" href="https://github.com/spacecdr/PepisGW/releases/latest">Ultima release ↗</a></div>
-<p class="meta">v2.1 &nbsp; · &nbsp; Italiano / English &nbsp; · &nbsp; Aggiornamenti firmati</p>
+<p class="meta">v2.2 &nbsp; · &nbsp; Italiano / English &nbsp; · &nbsp; Aggiornamenti firmati</p>
 </div>
 <figure>
 <div class="screen"><div class="chrome"><b></b><b></b><b></b><span>192.168.5.1</span></div><a href="img/desktop.png"><img src="img/desktop.png" alt="Panoramica desktop, modalità client" width="1920" height="1170"></a></div>
@@ -49,10 +49,12 @@
 <section class="split update">
 <a href="img/updates.png"><img src="img/updates.png" alt="Dialogo aggiornamenti con versione installata e ultima stabile" loading="lazy" width="1920" height="1170"></a>
 <div><p class="label">03 &nbsp; / &nbsp; OTA</p><h2>Decidi tu quando aggiornare.</h2>
-<p>Il pannello controlla ogni giorno le release stabili di GitHub. Puoi avviare subito una verifica in <b>Sistema → Aggiornamenti</b>. Quando confermi, la chiavetta controlla firma e integrità del pacchetto completo.</p><a href="https://github.com/spacecdr/PepisGW/releases">Cronologia delle release ↗</a></div>
+<p>Il pannello controlla ogni giorno le release stabili di GitHub. Puoi avviare subito una verifica in <b>Sistema → Aggiornamenti</b>. Puoi saltare le versioni intermedie. Quando confermi, la chiavetta controlla firma e integrità del pacchetto completo.</p><a href="https://github.com/spacecdr/PepisGW/releases">Cronologia delle release ↗</a></div>
 </section>
 <section id="faq"><p class="label">04 &nbsp; / &nbsp; DOMANDE FREQUENTI</p><h2>Prima di collegarti.</h2>
 <details><summary>Come recupero le credenziali iniziali?</summary><p>Per una nuova installazione esegui <code>sudo cat /var/lib/pepispanel/first-login</code> su SSH. L’aggiornamento mantiene le password esistenti. Cambiale dopo il primo accesso.</p></details>
+<details><summary>Come reimposto la password del pannello?</summary><p>Da un terminale della chiavetta esegui <code>sudo pepisgw-passwd</code>. Inserisci due volte la nuova password di <b>admin</b>. Le sessioni web si chiudono. Le password SSH e Wi-Fi restano invariate.</p></details>
+<details><summary>Dove trovo i comandi di alimentazione?</summary><p>In <b>Sistema</b> scegli <b>Riavvia</b> o <b>Spegni</b> e conferma. La rete e i container si fermeranno. Dopo lo spegnimento, per riaccendere la chiavetta scollega e ricollega l’alimentazione.</p></details>
 <details><summary>Posso passare da una versione senza numero alla più recente?</summary><p>Sì. Esegui lo script via SSH sulla chiavetta compatibile. Le migrazioni sono incluse nel pacchetto. Dalla 2.0 puoi usare il pannello per le release successive.</p></details>
 <details><summary>Posso usare il pannello senza SIM?</summary><p>Sì. In modalità client puoi usare una rete Wi-Fi esistente. L’hotspot senza connessione 4G consente la comunicazione locale.</p></details>
 <details><summary>Come evito che la chiavetta cambi la rete del computer?</summary><p>Lascia spenti il gateway USB e la distribuzione dei DNS via USB. Rinnova il lease del computer se conserva la configurazione precedente.</p></details>

@@ -1,3 +1,17 @@
+## PepisGW 2.2 · Aggiornamento OTA cumulativo
+
+Puoi passare direttamente dalla 2.0 o dalla 2.1 alla 2.2. Apri **Sistema → Aggiornamenti → Controlla ora**, quindi **Installa**. Mantieni alimentata la chiavetta fino alla riconnessione.
+
+- **Sistema** include **Riavvia** e **Spegni**, con conferma e blocco durante gli aggiornamenti o le operazioni in corso.
+- Da terminale, `sudo pepisgw-passwd` reimposta la password web di `admin` e revoca le sessioni aperte. Le credenziali SSH e Wi-Fi restano invariate.
+- Il pacchetto completo include le funzioni delle versioni precedenti, tra cui la selezione automatica e manuale di italiano e inglese introdotta nella 2.1.
+
+## English
+
+Upgrade directly from 2.0 or 2.1 using **System → Updates → Check now → Install**. Keep the device powered during installation. This cumulative update includes the bilingual UI, restart and shutdown controls, and terminal recovery of the web admin password with `sudo pepisgw-passwd`. Resetting the password invalidates existing web sessions.
+
+---
+
 ## PepisGW 2.1 · Aggiornamento OTA
 
 - Interfaccia in italiano e inglese, con rilevamento della lingua del browser.

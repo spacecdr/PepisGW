@@ -1,5 +1,6 @@
 """GitHub Releases OTA. The web server cannot choose a URL, shell argument or package name."""
 import fcntl
+import power
 import hashlib
 import json
 import os
@@ -150,6 +151,8 @@ def install(target,url,digest):
 def worker(action):
     with LOCK.open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        if power.pending():
+            return 0
         state=status()
         if action=='check' and state.get('requested'):
             return

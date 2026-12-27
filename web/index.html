@@ -209,7 +209,9 @@
  <footer></footer></form>
  </section>
  <section id="clock" hidden>
- <div class="systemBar"><button id="openOTA"><i data-icon="refresh-cw"></i>Aggiornamenti<span id="otaDot" class="dot" hidden></span></button><button id="openPassword"><i data-icon="lock-keyhole"></i>Cambia password</button><button id="openArchive"><i data-icon="hard-drive"></i>Backup e ripristino</button></div>
+ <div class="systemBar"><button id="openOTA"><i data-icon="refresh-cw"></i>Aggiornamenti<span id="otaDot" class="dot" hidden></span></button><button id="openPassword"><i data-icon="lock-keyhole"></i>Cambia password</button><button id="openArchive"><i data-icon="hard-drive"></i>Backup e ripristino</button>
+ <div class="powerActions"><button id="restartDevice" disabled><i data-icon="restart"></i>Riavvia</button><button id="stopDevice" disabled><i data-icon="power"></i>Spegni</button></div>
+ <small id="powerHint" hidden></small></div>
  <form class="box" data-kind="clock"><h3>Data e ora</h3>
  <div id="clockread"></div>
  <label>Fuso orario<select name="zone" id="zone"></select></label>
@@ -413,5 +415,10 @@
  </form>
 </dialog>
 <dialog id="detailLog"><h3 id="logHeading"></h3><small id="logMeta"></small><p id="logMessage"></p><footer><button id="closeLog" class="primary">Chiudi</button></footer></dialog>
+<dialog id="powerStatus" aria-labelledby="powerTitle" aria-describedby="powerMessage">
+ <div class="decisionHeader"><i data-icon="power"></i><h3 id="powerTitle"></h3></div>
+ <p id="powerMessage" role="status"></p>
+ <footer><button type="button" id="powerReload">Ricarica pannello</button></footer>
+</dialog>
 <dialog id="confirm" class="decision" aria-labelledby="question" aria-describedby="summary"><div class="decisionHeader"><svg aria-hidden="true"><use href="/icons.svg#settings-2"></use></svg><h3 id="question"></h3></div><p id="summary"></p><footer><button id="cancel" autofocus>Annulla</button><button class="primary" id="apply">Applica</button></footer></dialog>
 </body></html>
