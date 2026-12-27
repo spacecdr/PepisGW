@@ -301,9 +301,10 @@ async function read(manual=false){
     if(!$('login').hidden) return;
     if(state){
       disconnected=true;
+      syncControls();
+      if(window.gwOTARetry?.())return;
       const paused=sessionStorage.getItem('section')==='scan'&&state.apMode&&!state.usb;
       notify('link',(paused?tr('Hotspot in pausa per la scansione. Riprovo automaticamente. '):tr('Connessione interrotta. Riprovo automaticamente. '))+(sessionStorage.getItem('notice')||tr('I dati mostrati risalgono all’ultima lettura.')),'error');
-      syncControls();
       $('access').textContent='Offline';
       document.querySelector('.topmeta .dot').style.background='var(--amber)';
     }else $('loading').textContent=tr('Chiavetta non raggiungibile. Nuovo tentativo in corso…');

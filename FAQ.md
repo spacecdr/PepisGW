@@ -19,17 +19,17 @@ La compatibilità è stata verificata su UZ801. Il programma richiede una radio 
 <a id="pacchetto"></a>
 ### Come installo direttamente il file .deb?
 
-Scarica da [Releases](https://github.com/spacecdr/PepisGW/releases/latest) il pacchetto ARM64, `pepisgw.sha256` e `pepisgw.sha256.sig`. Aggiungi nella stessa cartella la copia fidata di `release.pub`. Esempio per la versione 2.2, da root.
+Scarica da [Releases](https://github.com/spacecdr/PepisGW/releases/latest) il pacchetto ARM64, `pepisgw.sha256` e `pepisgw.sha256.sig`. Aggiungi nella stessa cartella la copia fidata di `release.pub`. Esempio per la versione 2.2.1, da root.
 
 ```sh
 set -e
 openssl pkeyutl -verify -pubin -inkey release.pub -rawin -in pepisgw.sha256 -sigfile pepisgw.sha256.sig
-grep -Eq '^[0-9a-f]{64}  pepisgw_2\.2_arm64\.deb$' pepisgw.sha256
+grep -Eq '^[0-9a-f]{64}  pepisgw_2\.2\.1_arm64\.deb$' pepisgw.sha256
 sha256sum -c pepisgw.sha256
 apt-get update
-apt-get --no-install-recommends --no-remove install ./pepisgw_2.2_arm64.deb
+apt-get --no-install-recommends --no-remove install ./pepisgw_2.2.1_arm64.deb
 install -d -m700 /var/cache/pepisgw
-install -m600 pepisgw_2.2_arm64.deb /var/cache/pepisgw/
+install -m600 pepisgw_2.2.1_arm64.deb /var/cache/pepisgw/
 ```
 
 Usa il nome del pacchetto presente nel manifesto della tua versione. APT risolve le dipendenze Debian. Tailscale è opzionale e viene gestito separatamente dallo script di installazione. Per saltarlo usa `PEPISGW_SKIP_TAILSCALE=1 sh install.sh`. Prima di installare da remoto tieni a disposizione un collegamento USB. La riattivazione della rete può chiudere la sessione SSH.
@@ -37,6 +37,21 @@ Usa il nome del pacchetto presente nel manifesto della tua versione. APT risolve
 ### Posso saltare più release?
 
 Sì, per le configurazioni supportate. L’installazione legge lo stato attuale e migra le impostazioni legacy. Per ogni nuova versione il pacchetto deve continuare a includere le migrazioni necessarie. Le versioni prive di OTA ricevono il primo aggiornamento via SSH. Per sapere cosa è installato usa `dpkg-query -W pepisgw`. Le vecchie installazioni da archivio possono non comparire in dpkg.
+
+### Vedo «Aggiornamento interrotto». Come verifico il risultato?
+
+Mantieni alimentata la chiavetta. Se l’aggiornamento parte da una versione tra 2.0 e 2.2, il primo allineamento dell’orologio può generare un falso allarme. Riapri il pannello via USB e controlla **Sistema → Aggiornamenti**. Se hai accesso SSH, verifica lo stato del servizio e del pacchetto.
+
+```sh
+systemctl show pepisgw-update -p ActiveState -p Result
+dpkg-query -W pepisgw
+sudo dpkg --audit
+sudo journalctl -b -o short-monotonic -u pepisgw-update -u systemd-timesyncd -u pepispanel -n 80
+```
+
+Durante l’installazione il servizio può risultare `activating`. Aspetta che termini prima di riprovare. Un’installazione riuscita lascia il servizio inattivo con `Result=success`, il pannello operativo e la versione richiesta installata. Se la verifica fallisce, conserva il registro per la diagnosi.
+
+Dalla 2.2.1 il calcolo del tempo trascorso usa un orologio monotono, indipendente dalle correzioni dell’ora di sistema. Per il primo aggiornamento dalle versioni precedenti, se usi NTP, attendi la conferma della sincronizzazione in **Sistema**.
 
 ### Quando viene interrogato GitHub? Cosa accade senza Internet?
 

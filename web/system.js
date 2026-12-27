@@ -105,7 +105,20 @@ if(state)syncControls();
 })();
 
 (()=>{
-let pendingOTA=false;
+let pendingOTA=false,reloading=false;
+const initialVersion=document.querySelector('.topmeta .version').textContent.trim().slice(1);
+let offlineSince=0;
+window.gwOTARetry=()=>{
+  const ota=state?.ota;
+  if(!ota?.busy||(!sessionStorage.getItem('pepis-update')&&ota.phase==='checking'))return false;
+  if(!offlineSince)offlineSince=performance.now();
+  const slow=performance.now()-offlineSince>90000;
+  const detail=slow?tr('Pannello ancora irraggiungibile. Verifica il collegamento USB. Il controllo prosegue.'):
+    tr('Aggiornamento in corso. Attendo che il pannello torni online. Mantieni alimentata la chiavetta.');
+  $('otaMessage').textContent=detail;
+  notify('ota',detail,slow?'warning':'progress',true);
+  return true;
+};
 let last=0;
 const dirty=()=>dirtyNetwork()||forms.some(f=>f.dataset.dirty);
 window.syncOTA=()=>{
@@ -121,6 +134,7 @@ window.syncOTA=()=>{
 window.drawOTA=s=>{
   const u=s.ota;
   if(!u)return;
+  offlineSince=0;
   $('otaCurrent').textContent='v'+s.version;
   $('otaLatest').textContent=u.latest?'v'+u.latest:'—';
   $('otaWhen').textContent=u.checked?tr('Ultimo controllo riuscito · ')+new Date(u.checked*1000).toLocaleString(gwLocale):tr('Nessun controllo completato');
@@ -140,11 +154,18 @@ window.drawOTA=s=>{
       button.onclick=()=>{dismiss('ota',true);location.hash='clock';if(!$('updates').open)$('updates').showModal();};
       box.append(button);
     }
-  }else if(last||sessionStorage.getItem('pepis-update')){
-    notify('ota',serviceText(u.detail)||tr('Controllo completato.'),'ok');last=0;
-    const before=sessionStorage.getItem('pepis-update');
-    sessionStorage.removeItem('pepis-update');
-    if(before&&before!==s.version&&u.phase==='done')setTimeout(()=>location.reload(),1800);
+  }else{
+    // A restart may skip intermediate polls or end the original admin session.
+    const changed=s.version!==initialVersion;
+    if(last||sessionStorage.getItem('pepis-update')||(u.phase==='done'&&bubbles.get('ota')?.kind==='error')){
+      notify('ota',serviceText(u.detail)||tr('Controllo completato.'),'ok');
+      last=0;
+      sessionStorage.removeItem('pepis-update');
+    }
+    if(!reloading&&changed&&!dirty()&&!document.querySelector('dialog[open]:not(#updates)')){
+      reloading=true;
+      setTimeout(()=>{if(!dirty())location.reload();else reloading=false;},1800);
+    }
   }
   window.syncOTA();
 };

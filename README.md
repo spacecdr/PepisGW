@@ -51,7 +51,7 @@ Le schermate utilizzano dati dimostrativi.
 
 ## Aggiornamenti senza tappe intermedie
 
-Dalle versioni storiche, comprese quelle senza numero, usa lo stesso comando di installazione. Le release sono pacchetti completi. Ad esempio, passando direttamente dalla 2.0 alla 2.2 ottieni anche la gestione delle lingue della 2.1. Il programma di configurazione migra le impostazioni precedenti e conserva la scelta del gateway USB se già configurata.
+Dalle versioni storiche, comprese quelle senza numero, usa lo stesso comando di installazione. Le release sono pacchetti completi. Ad esempio, passando direttamente dalla 2.0 alla 2.2.1 ottieni anche la gestione delle lingue della 2.1 e i comandi di sistema della 2.2. Se parti dalla 2.0, 2.1 o 2.2 e usi NTP, attendi la sincronizzazione dell’orologio prima di avviare l’aggiornamento. Il programma di configurazione migra le impostazioni precedenti e conserva la scelta del gateway USB se già configurata.
 
 Dalla **2.0** il timer locale controlla GitHub ogni giorno. Una notifica nel pannello segnala le nuove versioni. Per controllare subito apri **Sistema → Aggiornamenti → Controlla ora**. L’installazione richiede conferma. Lascia alimentata la chiavetta fino alla verifica finale. La disponibilità degli aggiornamenti richiede Internet.
 

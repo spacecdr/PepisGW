@@ -47,7 +47,7 @@ def schedule(data):
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:
             raise ValueError(WAIT) from None
-        if ota.status()['busy']:
+        if ota.status(owns_lock=True)['busy']:
             raise ValueError(WAIT)
         if pending():
             raise ValueError(PENDING)

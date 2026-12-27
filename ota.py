@@ -43,22 +43,43 @@ def read():
 
 
 def write(**fields):
-    state=dict(read(),**fields,updated=int(time.time()),boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+    state=dict(read(),**fields,updated=int(time.time()),tick=time.monotonic(),boot=power.BOOT)
     f=STATE.with_suffix('.tmp')
     f.write_text(json.dumps(state))
     f.replace(STATE)
 
 
-def status():
+def interrupted(state,owns_lock):
+    # Wall time can jump by hours during first NTP sync on a stick without an RTC.
+    # Monotonic timestamps survive panel restarts but are specific to one boot.
+    if state.get('boot')!=power.BOOT:
+        return True
+    tick=state.get('tick')
+    if isinstance(tick,(int,float)) and 0<=time.monotonic()-tick<=1800:
+        return False
+    # A previous release can still be installing us and has no tick. Its exclusive
+    # file lock is retained even while systemd restarts the panel.
+    if not owns_lock:
+        try:
+            with LOCK.open('rb') as lock:
+                fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+        except FileNotFoundError:
+            pass
+    return True
+
+
+def status(owns_lock=False):
     state=read()
     phase=state.get('phase','idle')
-    if phase in BUSY and (state.get('boot')!=Path('/proc/sys/kernel/random/boot_id').read_text().strip() or
-                          time.time()-state.get('updated',0)>1800):
+    if phase in BUSY and interrupted(state,owns_lock):
         state.update(phase='error',detail='Aggiornamento interrotto. Verifica lo stato e ripeti il controllo.')
     latest=state.get('latest','')
     state['busy']=state.get('phase') in BUSY
     state.update(available=bool(latest and version(latest)>version(VERSION)),current=VERSION)
     state.pop('boot',None)
+    state.pop('tick',None)
     return state
 
 
@@ -153,7 +174,7 @@ def worker(action):
         fcntl.flock(lock,fcntl.LOCK_EX)
         if power.pending():
             return 0
-        state=status()
+        state=status(owns_lock=True)
         if action=='check' and state.get('requested'):
             return
         if action=='install' and not state.get('requested'):
@@ -187,7 +208,7 @@ def start(data):
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:
             raise ValueError('Aggiornamento o controllo già in corso.') from None
-        s=status()
+        s=status(owns_lock=True)
         require(s.get('phase') not in BUSY,'Attendi la fine dell’operazione.')
         if action=='install':
             require(s['available'] and s.get('phase')=='ready' and data.get('version')==s['latest'],

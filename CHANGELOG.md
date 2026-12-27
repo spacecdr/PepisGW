@@ -1,4 +1,18 @@
-## PepisGW 2.2 · Aggiornamento OTA cumulativo
+## PepisGW 2.2.1 · OTA cumulativa
+
+Corregge il falso avviso di aggiornamento interrotto quando la sincronizzazione NTP sposta in avanti l’orologio della chiavetta. Il pannello segue la riconnessione durante l’installazione e ricarica la nuova versione quando torna disponibile.
+
+Include tutte le funzionalità della 2.2, compresi **Riavvia**, **Spegni**, il recupero della password web con `sudo pepisgw-passwd` e la gestione delle lingue della 2.1.
+
+**Per aggiornare dalla 2.0, 2.1 o 2.2** apri **Sistema**, attendi che l’orologio sia sincronizzato se usi NTP, quindi scegli **Aggiornamenti → Controlla ora → Installa**. Mantieni alimentata la chiavetta. Il primo passaggio usa ancora il vecchio programma OTA. In caso di avviso inatteso, attendi il ritorno del pannello e verifica la versione installata prima di riprovare.
+
+## English
+
+Cumulative update including all 2.2 features. Fixes false interruption reports caused by clock synchronization and improves reconnection after the panel restarts. On older releases, wait for the clock to sync before starting the update. Keep the device powered and check the installed version before retrying.
+
+---
+
+## PepisGW 2.2 · Sostituita dalla 2.2.1
 
 Puoi passare direttamente dalla 2.0 o dalla 2.1 alla 2.2. Apri **Sistema → Aggiornamenti → Controlla ora**, quindi **Installa**. Mantieni alimentata la chiavetta fino alla riconnessione.
 
